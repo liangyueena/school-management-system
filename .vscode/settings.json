@@ -1,0 +1,6 @@
+{
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "git.ignoreLimitWarning": true,
+    "window.closeWhenEmpty": true,
+    "window.commandCenterSeedWithSelection": true
+}

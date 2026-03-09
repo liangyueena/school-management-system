@@ -1,0 +1,50 @@
+# TODO
+
+- [ ] Fix Flutter iOS/Android Gradle build cache.
+- [ ] Connect Razorpay Flutter SDK to Parent Dashboard UI.
+- [x] 1. Add logout button to Admin page (like Parent page).
+- [x] 2. Implement "double back to exit" floating popup across all Home pages.
+- [x] 3. Persist login state seamlessly until explicit logout.
+- [x] 4. Stop splash screen from rerunning on resume from background (RAM).
+- [x] 5. Auto-focus OTP field after successful "send otp" request.
+- [x] 6. Fix black screen on "double back" by replacing `Navigator.pop()` with `SystemNavigator.pop()`.
+- [x] 7. Fix splash screen replaying on background resume (investigating Android launch modes).
+- [x] 8. change the app logo to this attached image
+- [x] 9. Fix splash screen problem reoccurring after reverting MethodChannel `high`
+- [x] 10. Investigate why app icon hasn't changed on device (Android cache issue) `high`
+- [x] 11. Fix broken string interpolation showing raw text in Parent Fees Screen `high`
+- [x] 12. Fix unclickable PAY NOW buttons in Parent Fees Screen `high`
+- [x] 13. Replace single "Pay Total" button with individual "Pay Now" buttons for each fee type to allow partial payments `high`
+- [ ] 14. Add Razorpay Test API Key to `parent_fees_screen.dart` (This will fix the "Uh oh! Something went wrong" WebView error) `high`
+- [ ] 15. I dont think so that the data migration took place corectly, can you check and fix it as I cannot see the data in the app. `high` - 2026-03-01
+- [ ] 16. Deploy app to Play Store: Host backend for adf.org.in, update constants.dart, build signed AppBundle. `high` - 2026-03-04
+- [ ] 17. Fix Spring Boot application startup failure: Web server failed to start. Port 8080 was already in use. `high` - 2026-03-04
+- [x] 18. Fix 403 Forbidden error when uploading Excel file in Bulk Import Screen. `high`
+- [x] 19. Verify if uploaded data has been written to the postgresql database, and optionally seed data directly from the known excel file. `medium` - 2026-03-04
+- [ ] 20. Remove hardcoded data in the Admin Dashboard and show live data from the database. `high` - 2026-03-04
+- [ ] 21. Fix DataSeeder/Migration to successfully upload the Excel file to PostgreSQL. `high` - 2026-03-04
+- [x] 22. Rewrite Excel Parsing Algorithm: Handle multi-sheet (Nursery, LKG, etc.), find headers dynamically (not just row 0), and prevent duplicate entries (overwrite/update existing). `high`
+- [x] 23. Replace the generic profile name "Parent" with the father's name parsed directly from the Excel file during data import. `medium` - 2026-03-04
+- [x] 24. Redesign Parent Dashboard: First page should ONLY show a list of Wards (Student Name + Adm No in green box). Clicking a ward opens a new screen with that ward's Quick Actions (Fees, Attendance, etc). `high` - 2026-03-04
+- [x] 25. Investigate and fix "No Wards Found" mapping issue where parent dashboard API doesn't return the wards for the logged-in parent. `high` - 2026-03-04
+- [x] 26. Still no wards found after backend fix — deep-investigate DB data, phone format, and API response. `high` - 2026-03-04
+- [x] 27. User screenshot confirms 'No Wards Found' still shows in Parent Dashboard. Diagnose using direct API calls. `high` - 2026-03-04
+- [x] 28. Fix 403 Forbidden on /api/students/my-wards — parent JWT token lacks PARENT authority. `high` - 2026-03-04
+- [x] 29. No progress on 403 fix — deeper investigation of UserDetailsService and role loading. `high` - 2026-03-04
+- [x] 30. Remove dummy data for fees and attendance screens — show only real DB data. `high` - 2026-03-04
+- [x] 31. Fix broken Academic Results / Performance screen — string interpolation showing as literal text, vertical text, overflow. `high` - 2026-03-04
+- [x] 32. Add logout button to ParentWardDetailsScreen — it disappears after clicking a ward. `medium` - 2026-03-04
+- [x] 33. Fix admin student side panel showing inaccurate class and admission number data. `high` - 2026-03-04
+- [x] 34. Fix red error screen when clicking a student in admin Manage Fees section. `high` - 2026-03-04
+- [x] 35. Remove "section" information from the app entirely, as there's no multiple sections per class. `medium` - 2026-03-05
+- [x] 36. Replace "Roll No" with "Admission No" across student list and detail views. `medium` - 2026-03-05
+- [x] 37. Modify Admin Student List to group students by Class (Nursery to 12) instead of a flat list. `high` - 2026-03-05
+- [ ] 38. Clean up duplicate student records created by repeated DataSeeder Excel imports. `high` - 2026-03-05
+- [ ] 39. Fix class ordering in Add Student dropdown — LKG/UKG should follow Nursery. `medium` - 2026-03-05
+- [ ] 40. Fix login persistence — app should remember last logged-in role, not default to parent. `high` - 2026-03-05
+- [ ] 41. Add long-press multi-select and delete for students in admin student list screen. `high` - 2026-03-05
+- [ ] 42. Fix student deletion not working — returns "Deleted 0 of 8". Ensure deletes persist to DB. `high` - 2026-03-05
+- [x] 43. Check if delete students functionality from admin dashboard has been erased. `high` - 2026-03-10
+- [x] 44. Shift the order of classes in the students section in admin dashboard to Nursery -> LKG -> KG -> 1 -> ... -> 12. `medium` - 2026-03-10
+- [x] 45. Investigate Connection timed out (OS Error: Connection timed out, errno=110) during login and API calls. `high` - 2026-03-10
+- [x] 46. Ensure "Nursery -> LKG -> KG" order is consistent across the app (dropdowns and lists). `high` - 2026-03-10
