@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/screens/login_screen.dart';
-import 'package:admin_app/core/models/user.dart';
-import 'package:admin_app/features/admin/screens/dashboard_screen.dart';
-import 'package:admin_app/features/teacher/screens/teacher_dashboard_screen.dart';
-import 'package:admin_app/features/parent/screens/parent_dashboard_screen.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/screens/login_screen.dart';
+import 'package:ashadeep/core/models/user.dart';
+import 'package:ashadeep/core/services/auth_service.dart';
+import 'package:ashadeep/features/admin/screens/dashboard_screen.dart';
+import 'package:ashadeep/features/teacher/screens/teacher_dashboard_screen.dart';
+import 'package:ashadeep/features/parent/screens/parent_dashboard_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -25,7 +28,7 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(seconds: 2),
+      duration: const Duration(milliseconds: 400),
       vsync: this,
     );
     _animation = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
@@ -36,9 +39,6 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _checkLoginStatus() async {
-    // Wait for animation
-    await Future.delayed(const Duration(seconds: 3));
-
     if (!mounted) return;
 
     final prefs = await SharedPreferences.getInstance();
@@ -47,20 +47,31 @@ class _SplashScreenState extends State<SplashScreen>
     if (userDataString != null) {
       try {
         final Map<String, dynamic> userData = jsonDecode(userDataString);
-        print('[SPLASH] Stored user data: $userData');
 
         // Validate that roles exist and are parseable
         if (userData['roles'] == null || (userData['roles'] as List).isEmpty) {
-          print(
-            '[SPLASH] No roles found in stored data, redirecting to login.',
-          );
           await prefs.remove('user_data');
           _navigateToLogin();
           return;
         }
 
+        // Validate token is still valid by checking with backend
+        final token = await AuthService().getToken();
+        if (token == null) {
+          await prefs.remove('user_data');
+          _navigateToLogin();
+          return;
+        }
+
+        // Quick token validation - try to fetch profile
+        final isValid = await _validateToken(token);
+        if (!isValid) {
+          await AuthService().logout();
+          _navigateToLogin();
+          return;
+        }
+
         final user = User.fromJson(userData);
-        print('[SPLASH] Restored user: ${user.name}, role: ${user.role}');
 
         if (user.role == UserRole.admin) {
           Navigator.of(context).pushReplacement(
@@ -86,15 +97,27 @@ class _SplashScreenState extends State<SplashScreen>
           return;
         }
       } catch (e) {
-        // Invalid or corrupted user data, fall through to login
-        print('[SPLASH] Error parsing saved user data: $e');
         await prefs.remove('user_data');
       }
-    } else {
-      print('[SPLASH] No stored user data found.');
     }
 
     _navigateToLogin();
+  }
+
+  Future<bool> _validateToken(String token) async {
+    try {
+      final url = Uri.parse('${ApiConstants.baseUrl}/profile');
+      final response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 5));
+      return response.statusCode == 200;
+    } catch (e) {
+      return false;
+    }
   }
 
   void _navigateToLogin() {
@@ -113,53 +136,37 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppColors.primary, AppColors.secondary],
-          ),
-        ),
+        color: AppColors.splashBackground,
         child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ScaleTransition(
-                scale: _animation,
-                child: Container(
+          child: FadeTransition(
+            opacity: _animation,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Colors.white.withOpacity(0.1),
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 10,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
                   ),
                   child: const Icon(
                     Icons.school,
                     size: 80,
-                    color: AppColors.primary,
+                    color: Colors.white,
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              FadeTransition(
-                opacity: _animation,
-                child: const Text(
-                  'School Admin',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                const SizedBox(height: 20),
+                Text(
+                  'AshaDeep',
+                  style: GoogleFonts.outfit(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.splashText,
                     letterSpacing: 1.2,
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
