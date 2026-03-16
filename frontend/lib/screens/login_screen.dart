@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/services/auth_service.dart';
-import 'package:admin_app/core/models/user.dart';
-import 'package:admin_app/features/admin/screens/dashboard_screen.dart';
-import 'package:admin_app/features/teacher/screens/teacher_dashboard_screen.dart';
-import 'package:admin_app/features/parent/screens/parent_dashboard_screen.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/services/auth_service.dart';
+import 'package:ashadeep/core/models/user.dart';
+import 'package:ashadeep/features/admin/screens/dashboard_screen.dart';
+import 'package:ashadeep/features/teacher/screens/teacher_dashboard_screen.dart';
+import 'package:ashadeep/features/parent/screens/parent_dashboard_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -77,7 +77,10 @@ class _LoginScreenState extends State<LoginScreen> {
       });
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result['message']), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text(result['message']),
+          backgroundColor: AppColors.error,
+        ),
       );
     }
   }
@@ -151,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(result['message'] ?? 'Login failed'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.error,
           duration: const Duration(seconds: 4),
         ),
       );
@@ -190,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.backgroundOf(context),
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24.0),
@@ -198,25 +201,29 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.school, size: 80, color: AppColors.primary),
+                Icon(
+                  Icons.school,
+                  size: 80,
+                  color: AppColors.primaryOf(context),
+                ),
                 const SizedBox(height: 20),
                 Text(
                   'Welcome Back',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.heading1,
+                  style: AppTextStyles.heading1(context),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Sign in to your account',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.body,
+                  style: AppTextStyles.body(context),
                 ),
                 const SizedBox(height: 40),
 
                 // Role Selection
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
+                    color: AppColors.surfaceAltOf(context),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   padding: const EdgeInsets.all(4),
@@ -233,15 +240,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surfaceOf(context),
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 15,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
                   ),
                   child: Form(
                     key: _formKey,
@@ -250,6 +250,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         // Username / Phone Input
                         TextFormField(
+                          key: ValueKey('id_field_${_selectedRole.name}'),
                           controller: _idController,
                           decoration: InputDecoration(
                             labelText: _selectedRole == UserRole.parent
@@ -264,7 +265,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     decoration: BoxDecoration(
                                       border: Border(
                                         right: BorderSide(
-                                          color: Colors.grey.shade300,
+                                          color: AppColors.borderOf(context),
                                         ),
                                       ),
                                     ),
@@ -294,18 +295,21 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     ),
                                   )
-                                : Icon(Icons.badge, color: AppColors.primary),
+                                : Icon(
+                                    Icons.badge,
+                                    color: AppColors.primaryOf(context),
+                                  ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide(
-                                color: Colors.grey.shade300,
+                                color: AppColors.borderOf(context),
                               ),
                             ),
                             filled: true,
-                            fillColor: Colors.grey.shade50,
+                            fillColor: AppColors.surfaceAltOf(context),
                           ),
                           keyboardType: _selectedRole == UserRole.parent
                               ? TextInputType.phone
@@ -326,15 +330,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             focusNode: _otpFocusNode,
                             decoration: InputDecoration(
                               labelText: 'Enter OTP',
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.lock_clock,
-                                color: AppColors.primary,
+                                color: AppColors.primaryOf(context),
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               filled: true,
-                              fillColor: Colors.grey.shade50,
+                              fillColor: AppColors.surfaceAltOf(context),
                             ),
                             keyboardType: TextInputType.number,
                             inputFormatters: [
@@ -349,16 +353,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             obscureText: !_isPasswordVisible,
                             decoration: InputDecoration(
                               labelText: 'Password',
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.lock,
-                                color: AppColors.primary,
+                                color: AppColors.primaryOf(context),
                               ),
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _isPasswordVisible
                                       ? Icons.visibility
                                       : Icons.visibility_off,
-                                  color: Colors.grey,
+                                  color: AppColors.textTertiaryOf(context),
                                 ),
                                 onPressed: () {
                                   setState(() {
@@ -372,11 +376,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide(
-                                  color: Colors.grey.shade300,
+                                  color: AppColors.borderOf(context),
                                 ),
                               ),
                               filled: true,
-                              fillColor: Colors.grey.shade50,
+                              fillColor: AppColors.surfaceAltOf(context),
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -402,7 +406,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _handleLogin,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
+                              backgroundColor: AppColors.primaryOf(context),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -435,11 +439,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Demo Credentials:\nAdmin: admin / admin123\nTeacher: T001 / teacher123\nParent: P001 (Phone 9999999999)',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
-                ),
               ],
             ),
           ),
@@ -464,7 +463,9 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
+            color: isSelected
+                ? AppColors.surfaceOf(context)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             boxShadow: isSelected
                 ? [
@@ -480,7 +481,9 @@ class _LoginScreenState extends State<LoginScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: isSelected ? AppColors.primary : Colors.grey.shade600,
+              color: isSelected
+                  ? AppColors.primaryOf(context)
+                  : AppColors.textSecondaryOf(context),
             ),
           ),
         ),
