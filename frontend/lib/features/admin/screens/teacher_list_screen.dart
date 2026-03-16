@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/models/teacher.dart';
-import 'package:admin_app/features/admin/screens/teacher_detail_screen.dart';
-import 'package:admin_app/core/services/teacher_service.dart';
-import 'package:admin_app/features/admin/screens/add_teacher_screen.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/models/teacher.dart';
+import 'package:ashadeep/features/admin/screens/teacher_detail_screen.dart';
+import 'package:ashadeep/core/services/teacher_service.dart';
+import 'package:ashadeep/features/admin/screens/add_teacher_screen.dart';
 
 class TeacherListScreen extends StatefulWidget {
   const TeacherListScreen({super.key});
@@ -23,11 +23,14 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
     _loadTeachers();
   }
 
-  void _loadTeachers() {
-    setState(() {
-      _allTeachers = TeacherService().getAllTeachers();
-      _filteredTeachers = _allTeachers;
-    });
+  Future<void> _loadTeachers() async {
+    final teachers = await TeacherService().getAllTeachersFlat();
+    if (mounted) {
+      setState(() {
+        _allTeachers = teachers;
+        _filteredTeachers = _allTeachers;
+      });
+    }
   }
 
   void _filterTeachers(String query) {
@@ -44,17 +47,16 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        title: const Text('Teachers Directory', style: TextStyle(color: Colors.white)),
-        backgroundColor: AppColors.primary,
+        title: const Text('Teachers Directory'),
         elevation: 0,
       ),
       body: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            color: AppColors.primary,
+            color: AppColors.primaryOf(context),
             child: TextField(
               controller: _searchController,
               onChanged: _filterTeachers,
@@ -62,7 +64,7 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
                 hintText: 'Search by Name, ID or Subject',
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: Theme.of(context).colorScheme.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -80,32 +82,31 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
                 final isPresent = teacher.isPresent;
 
                 return Card(
-                  elevation: 2,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
                     contentPadding: const EdgeInsets.all(12),
                     leading: CircleAvatar(
                       radius: 28,
-                      backgroundColor: isPresent ? Colors.green.withOpacity(0.1) : Colors.red.withOpacity(0.1),
+                      backgroundColor: isPresent ? AppColors.success.withOpacity(0.1) : AppColors.error.withOpacity(0.1),
                       child: Text(
                         teacher.name.isNotEmpty ? teacher.name.substring(0, 1) : 'T',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: isPresent ? Colors.green : Colors.red,
+                          color: isPresent ? AppColors.success : AppColors.error,
                           fontSize: 20,
                         ),
                       ),
                     ),
-                    title: Text(teacher.name, style: AppTextStyles.heading2.copyWith(fontSize: 18)),
+                    title: Text(teacher.name, style: AppTextStyles.heading2(context).copyWith(fontSize: 18)),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(teacher.subject, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold)),
+                        Text(teacher.subject, style: AppTextStyles.body(context).copyWith(fontWeight: FontWeight.bold)),
                         Text('ID: ${teacher.id} | Exp: ${teacher.experience}'),
                       ],
                     ),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                    trailing: Icon(Icons.arrow_forward_ios, size: 16, color: AppColors.textTertiaryOf(context)),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (context) => TeacherDetailScreen(teacherId: teacher.id, name: teacher.name)),
@@ -125,12 +126,12 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
             context,
             MaterialPageRoute(builder: (context) => const AddTeacherScreen()),
           );
-          
+
           if (result == true) {
-            _loadTeachers(); 
+            _loadTeachers();
           }
         },
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryOf(context),
         icon: const Icon(Icons.person_add, color: Colors.white),
         label: const Text('Add Teacher', style: TextStyle(color: Colors.white)),
       ),
