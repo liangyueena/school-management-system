@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/models/student.dart';
-import 'package:admin_app/features/admin/screens/student_detail_screen.dart';
-import 'package:admin_app/core/services/student_service.dart';
-import 'package:admin_app/features/admin/screens/add_student_screen.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/models/student.dart';
+import 'package:ashadeep/features/admin/screens/student_detail_screen.dart';
+import 'package:ashadeep/core/services/student_service.dart';
+import 'package:ashadeep/features/admin/screens/add_student_screen.dart';
 
 class StudentListScreen extends StatefulWidget {
   const StudentListScreen({super.key});
@@ -48,7 +48,7 @@ class _StudentListScreenState extends State<StudentListScreen> {
   }
 
   Future<void> _loadStudents() async {
-    final students = await StudentService().getAllStudents();
+    final students = await StudentService().getAllStudentsFlat();
     if (mounted) {
       setState(() {
         _allStudents = students;
@@ -205,10 +205,12 @@ class _StudentListScreenState extends State<StudentListScreen> {
       int indexB = normalizedOrder.indexOf(normB);
 
       // Fallbacks for UKG -> KG mapping if they exist
-      if (indexA == -1 && normA == 'UKG')
+      if (indexA == -1 && normA == 'UKG') {
         indexA = normalizedOrder.indexOf('KG');
-      if (indexB == -1 && normB == 'UKG')
+      }
+      if (indexB == -1 && normB == 'UKG') {
         indexB = normalizedOrder.indexOf('KG');
+      }
 
       if (indexA == -1) indexA = 999;
       if (indexB == -1) indexB = 999;
@@ -218,14 +220,14 @@ class _StudentListScreenState extends State<StudentListScreen> {
     });
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: _isSelectionMode ? _buildSelectionAppBar() : _buildNormalAppBar(),
       body: Column(
         children: [
           if (!_isSelectionMode)
             Container(
               padding: const EdgeInsets.all(16),
-              color: AppColors.primary,
+              color: AppColors.primaryOf(context),
               child: TextField(
                 controller: _searchController,
                 onChanged: _filterStudents,
@@ -233,7 +235,7 @@ class _StudentListScreenState extends State<StudentListScreen> {
                   hintText: 'Search by Name or Admn No',
                   prefixIcon: const Icon(Icons.search),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: Theme.of(context).colorScheme.surface,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -260,7 +262,6 @@ class _StudentListScreenState extends State<StudentListScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        elevation: 2,
                         child: ExpansionTile(
                           initiallyExpanded: _searchQuery.isNotEmpty,
                           title: Row(
@@ -268,9 +269,9 @@ class _StudentListScreenState extends State<StudentListScreen> {
                               Expanded(
                                 child: Text(
                                   'Class $className',
-                                  style: AppTextStyles.heading2.copyWith(
+                                  style: AppTextStyles.heading2(context).copyWith(
                                     fontSize: 18,
-                                    color: AppColors.primary,
+                                    color: AppColors.primaryOf(context),
                                   ),
                                 ),
                               ),
@@ -309,7 +310,7 @@ class _StudentListScreenState extends State<StudentListScreen> {
                               },
                               child: Container(
                                 color: isSelected
-                                    ? AppColors.primary.withOpacity(0.08)
+                                    ? AppColors.primaryOf(context).withOpacity(0.08)
                                     : null,
                                 child: ListTile(
                                   contentPadding: const EdgeInsets.symmetric(
@@ -319,13 +320,13 @@ class _StudentListScreenState extends State<StudentListScreen> {
                                   leading: _isSelectionMode
                                       ? Checkbox(
                                           value: isSelected,
-                                          activeColor: AppColors.primary,
+                                          activeColor: AppColors.primaryOf(context),
                                           onChanged: (_) =>
                                               _toggleSelection(student),
                                         )
                                       : CircleAvatar(
                                           radius: 24,
-                                          backgroundColor: AppColors.primary
+                                          backgroundColor: AppColors.primaryOf(context)
                                               .withOpacity(0.1),
                                           child: Text(
                                             student.name.isNotEmpty
@@ -333,9 +334,9 @@ class _StudentListScreenState extends State<StudentListScreen> {
                                                       .substring(0, 1)
                                                       .toUpperCase()
                                                 : '?',
-                                            style: AppTextStyles.heading2
+                                            style: AppTextStyles.heading2(context)
                                                 .copyWith(
-                                                  color: AppColors.primary,
+                                                  color: AppColors.primaryOf(context),
                                                   fontSize: 16,
                                                 ),
                                           ),
@@ -360,10 +361,10 @@ class _StudentListScreenState extends State<StudentListScreen> {
                                   ),
                                   trailing: _isSelectionMode
                                       ? null
-                                      : const Icon(
+                                      : Icon(
                                           Icons.arrow_forward_ios,
                                           size: 16,
-                                          color: Colors.grey,
+                                          color: AppColors.textTertiaryOf(context),
                                         ),
                                 ),
                               ),
@@ -392,7 +393,7 @@ class _StudentListScreenState extends State<StudentListScreen> {
                   _loadStudents();
                 }
               },
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryOf(context),
               icon: const Icon(Icons.person_add, color: Colors.white),
               label: const Text(
                 'Add Student',
@@ -404,12 +405,7 @@ class _StudentListScreenState extends State<StudentListScreen> {
 
   PreferredSizeWidget _buildNormalAppBar() {
     return AppBar(
-      title: Text(
-        'Students',
-        style: AppTextStyles.heading2.copyWith(color: Colors.white),
-      ),
-      backgroundColor: AppColors.primary,
-      elevation: 0,
+      title: const Text('Students'),
     );
   }
 
@@ -421,9 +417,9 @@ class _StudentListScreenState extends State<StudentListScreen> {
       ),
       title: Text(
         '${_selectedStudentIds.length} selected',
-        style: AppTextStyles.heading2.copyWith(color: Colors.white),
+        style: const TextStyle(color: Colors.white),
       ),
-      backgroundColor: Colors.red.shade700,
+      backgroundColor: AppColors.error,
       elevation: 0,
       actions: [
         IconButton(
