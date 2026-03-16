@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/screens/splash_screen.dart'; // Keep Splash as entry
-
-// Login reference is inside Splash or we can update Splash to import the new LoginScreen AdminApp());
+import 'package:provider/provider.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/theme/theme_manager.dart';
+import 'package:ashadeep/screens/splash_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -18,28 +18,144 @@ class AdminApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'School Admin',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primaryColor: AppColors.primary,
-        scaffoldBackgroundColor: AppColors.background,
-        fontFamily: 'Roboto', // Default standard font, can be changed later
-        colorScheme: ColorScheme.fromSwatch().copyWith(
-          primary: AppColors.primary,
-          secondary: AppColors.secondary,
-        ),
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: ZoomPageTransitionsBuilder(),
-            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-            TargetPlatform.windows: ZoomPageTransitionsBuilder(),
-            TargetPlatform.macOS:
-                ZoomPageTransitionsBuilder(), // Use Zoom/Fade for web/desktop feel
-          },
-        ),
+    return ChangeNotifierProvider(
+      create: (_) => ThemeManager(),
+      child: Consumer<ThemeManager>(
+        builder: (context, themeManager, _) {
+          return MaterialApp(
+            title: 'AshaDeep',
+            debugShowCheckedModeBanner: false,
+            themeMode: themeManager.mode,
+            theme: ThemeData(
+              brightness: Brightness.light,
+              primaryColor: AppColors.lightPrimary,
+              scaffoldBackgroundColor: AppColors.lightBackground,
+              fontFamily: 'Roboto',
+              colorScheme: const ColorScheme.light(
+                primary: AppColors.lightPrimary,
+                secondary: AppColors.lightSecondary,
+                surface: AppColors.lightSurface,
+                error: AppColors.error,
+              ),
+              appBarTheme: const AppBarTheme(
+                backgroundColor: AppColors.lightSurface,
+                foregroundColor: AppColors.lightTextPrimary,
+                elevation: 0,
+                surfaceTintColor: Colors.transparent,
+              ),
+              cardTheme: CardThemeData(
+                color: AppColors.lightSurface,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: const BorderSide(color: AppColors.lightBorder),
+                ),
+              ),
+              elevatedButtonTheme: ElevatedButtonThemeData(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.lightPrimary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              inputDecorationTheme: InputDecorationTheme(
+                filled: true,
+                fillColor: AppColors.lightSurfaceAlt,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.lightBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.lightBorder),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.lightPrimary, width: 2),
+                ),
+              ),
+              dividerTheme: const DividerThemeData(
+                color: AppColors.lightDivider,
+                thickness: 1,
+              ),
+              pageTransitionsTheme: const PageTransitionsTheme(
+                builders: {
+                  TargetPlatform.android: ZoomPageTransitionsBuilder(),
+                  TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+                  TargetPlatform.windows: ZoomPageTransitionsBuilder(),
+                  TargetPlatform.macOS: ZoomPageTransitionsBuilder(),
+                },
+              ),
+            ),
+            darkTheme: ThemeData(
+              brightness: Brightness.dark,
+              primaryColor: AppColors.darkPrimary,
+              scaffoldBackgroundColor: AppColors.darkBackground,
+              fontFamily: 'Roboto',
+              colorScheme: const ColorScheme.dark(
+                primary: AppColors.darkPrimary,
+                secondary: AppColors.darkSecondary,
+                surface: AppColors.darkSurface,
+                error: AppColors.error,
+              ),
+              appBarTheme: const AppBarTheme(
+                backgroundColor: AppColors.darkBackground,
+                foregroundColor: AppColors.darkTextPrimary,
+                elevation: 0,
+                surfaceTintColor: Colors.transparent,
+              ),
+              cardTheme: CardThemeData(
+                color: AppColors.darkSurface,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: const BorderSide(color: AppColors.darkBorder),
+                ),
+              ),
+              elevatedButtonTheme: ElevatedButtonThemeData(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.darkPrimary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              inputDecorationTheme: InputDecorationTheme(
+                filled: true,
+                fillColor: AppColors.darkSurfaceAlt,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.darkBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.darkBorder),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.darkPrimary, width: 2),
+                ),
+              ),
+              dividerTheme: const DividerThemeData(
+                color: AppColors.darkDivider,
+                thickness: 1,
+              ),
+              pageTransitionsTheme: const PageTransitionsTheme(
+                builders: {
+                  TargetPlatform.android: ZoomPageTransitionsBuilder(),
+                  TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+                  TargetPlatform.windows: ZoomPageTransitionsBuilder(),
+                  TargetPlatform.macOS: ZoomPageTransitionsBuilder(),
+                },
+              ),
+            ),
+            home: const SplashScreen(),
+          );
+        },
       ),
-      home: const SplashScreen(),
     );
   }
 }
