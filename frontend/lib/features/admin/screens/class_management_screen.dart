@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/models/school_class.dart';
-import 'package:admin_app/core/services/school_class_service.dart';
-import 'package:admin_app/core/services/teacher_service.dart';
-import 'package:admin_app/models/teacher.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/models/school_class.dart';
+import 'package:ashadeep/core/services/school_class_service.dart';
+import 'package:ashadeep/core/services/teacher_service.dart';
+import 'package:ashadeep/models/teacher.dart';
 
 class ClassManagementScreen extends StatefulWidget {
   const ClassManagementScreen({super.key});
@@ -16,17 +16,28 @@ class _ClassManagementScreenState extends State<ClassManagementScreen> {
   final _classService = ClassService();
   final _teacherService = TeacherService();
   List<SchoolClass> _classes = [];
+  List<Teacher> _cachedTeachers = [];
 
   @override
   void initState() {
     super.initState();
     _loadClasses();
+    _loadTeachers();
   }
 
   void _loadClasses() {
     setState(() {
       _classes = _classService.getAllClasses();
     });
+  }
+
+  Future<void> _loadTeachers() async {
+    final teachers = await _teacherService.getAllTeachersFlat();
+    if (mounted) {
+      setState(() {
+        _cachedTeachers = teachers;
+      });
+    }
   }
 
   void _showAddClassDialog() {
@@ -54,7 +65,7 @@ class _ClassManagementScreenState extends State<ClassManagementScreen> {
             onPressed: () async {
               if (gradeController.text.isNotEmpty) {
                 final newClass = SchoolClass(
-                  id: 'new', // Assuming backend assigns this
+                  id: 'new',
                   grade: gradeController.text,
                   subjects: [],
                 );
@@ -75,7 +86,7 @@ class _ClassManagementScreenState extends State<ClassManagementScreen> {
 
   void _showAssignTeacherDialog(SchoolClass schoolClass) {
     Teacher? selectedTeacher;
-    final teachers = _teacherService.getAllTeachers();
+    final teachers = _cachedTeachers;
 
     showDialog(
       context: context,
@@ -131,7 +142,7 @@ class _ClassManagementScreenState extends State<ClassManagementScreen> {
   }
 
   void _showSubjectManagementDialog(SchoolClass schoolClass) {
-    final teachers = _teacherService.getAllTeachers();
+    final teachers = _cachedTeachers;
 
     showDialog(
       context: context,
@@ -159,8 +170,8 @@ class _ClassManagementScreenState extends State<ClassManagementScreen> {
                       assignedTeacherName,
                       style: TextStyle(
                         color: assignedTeacherName == 'Not Assigned'
-                            ? Colors.red
-                            : Colors.green,
+                            ? AppColors.error
+                            : AppColors.success,
                       ),
                     ),
                     trailing: IconButton(
@@ -234,13 +245,11 @@ class _ClassManagementScreenState extends State<ClassManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
         title: const Text(
           'Manage Classes',
-          style: TextStyle(color: Colors.white),
         ),
-        backgroundColor: AppColors.primary,
         elevation: 0,
       ),
       body: ListView.builder(
@@ -249,7 +258,6 @@ class _ClassManagementScreenState extends State<ClassManagementScreen> {
         itemBuilder: (context, index) {
           final schoolClass = _classes[index];
           return Card(
-            elevation: 2,
             margin: const EdgeInsets.only(bottom: 12),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -257,25 +265,25 @@ class _ClassManagementScreenState extends State<ClassManagementScreen> {
             child: ListTile(
               contentPadding: const EdgeInsets.all(16),
               leading: CircleAvatar(
-                backgroundColor: AppColors.secondary.withOpacity(0.1),
+                backgroundColor: AppColors.secondaryOf(context).withOpacity(0.1),
                 child: Text(
                   schoolClass.grade,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.secondary,
+                    color: AppColors.secondaryOf(context),
                   ),
                 ),
               ),
               title: Text(
                 'Class ${schoolClass.grade}',
-                style: AppTextStyles.heading2.copyWith(fontSize: 18),
+                style: AppTextStyles.heading2(context).copyWith(fontSize: 18),
               ),
               subtitle: Text(
                 'Class Teacher: ${schoolClass.classTeacherName}',
                 style: TextStyle(
                   color: schoolClass.classTeacherId.isEmpty
-                      ? Colors.red
-                      : Colors.grey[700],
+                      ? AppColors.error
+                      : AppColors.textSecondaryOf(context),
                 ),
               ),
               trailing: Row(
@@ -287,9 +295,9 @@ class _ClassManagementScreenState extends State<ClassManagementScreen> {
                     tooltip: 'Manage Subjects',
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.person_add_alt,
-                      color: AppColors.primary,
+                      color: AppColors.primaryOf(context),
                     ),
                     onPressed: () => _showAssignTeacherDialog(schoolClass),
                     tooltip: 'Assign Class Teacher',
@@ -302,7 +310,7 @@ class _ClassManagementScreenState extends State<ClassManagementScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddClassDialog,
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryOf(context),
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text('Add Class', style: TextStyle(color: Colors.white)),
       ),
