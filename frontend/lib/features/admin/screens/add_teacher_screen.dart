@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/models/teacher.dart';
-import 'package:admin_app/core/services/teacher_service.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/models/teacher.dart';
+import 'package:ashadeep/core/services/teacher_service.dart';
 
 class AddTeacherScreen extends StatefulWidget {
   const AddTeacherScreen({super.key});
@@ -70,17 +70,17 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
         title: const Text(
           'Add New Teacher',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         backgroundColor: Colors.transparent,
         flexibleSpace: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [AppColors.primary, Color(0xFF8E84FF)],
+              colors: [AppColors.primaryOf(context), const Color(0xFF8E84FF)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -94,13 +94,13 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
           children: [
             Container(
               width: double.infinity,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [AppColors.primary, Color(0xFF8E84FF)],
+                  colors: [AppColors.primaryOf(context), const Color(0xFF8E84FF)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.only(
+                borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
                 ),
@@ -132,16 +132,19 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildSectionCard(
+                      context: context,
                       title: 'Professional Details',
                       icon: Icons.work,
                       children: [
                         _buildTextField(
+                          context,
                           'Full Name',
                           _nameController,
                           Icons.person,
                         ),
                         const SizedBox(height: 16),
                         _buildDropdown(
+                          context,
                           'Subject',
                           _subjects,
                           _selectedSubject,
@@ -152,6 +155,7 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
                           children: [
                             Expanded(
                               child: _buildTextField(
+                                context,
                                 'Qualification',
                                 _qualificationController,
                                 Icons.school,
@@ -160,6 +164,7 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
                             const SizedBox(width: 16),
                             Expanded(
                               child: _buildTextField(
+                                context,
                                 'Experience',
                                 _experienceController,
                                 Icons.timeline,
@@ -171,10 +176,12 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
                     ),
                     const SizedBox(height: 20),
                     _buildSectionCard(
+                      context: context,
                       title: 'Contact Information',
                       icon: Icons.contact_mail,
                       children: [
                         _buildTextField(
+                          context,
                           'Email Address',
                           _emailController,
                           Icons.email,
@@ -182,6 +189,7 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
                         ),
                         const SizedBox(height: 16),
                         _buildTextField(
+                          context,
                           'Phone Number',
                           _phoneController,
                           Icons.phone,
@@ -194,14 +202,14 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
                     ElevatedButton(
                       onPressed: _saveTeacher,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: AppColors.primaryOf(context),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
                         elevation: 5,
-                        shadowColor: AppColors.primary.withOpacity(0.5),
+                        shadowColor: AppColors.primaryOf(context).withOpacity(0.5),
                       ),
                       child: const Text(
                         'SAVE TEACHER',
@@ -224,22 +232,15 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
   }
 
   Widget _buildSectionCard({
+    required BuildContext context,
     required String title,
     required IconData icon,
     required List<Widget> children,
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.08),
-            spreadRadius: 2,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -247,13 +248,13 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 24),
+              Icon(icon, color: AppColors.primaryOf(context), size: 24),
               const SizedBox(width: 10),
               Text(
                 title,
-                style: AppTextStyles.heading2.copyWith(
+                style: AppTextStyles.heading2(context).copyWith(
                   fontSize: 18,
-                  color: AppColors.textPrimary,
+                  color: AppColors.textPrimaryOf(context),
                 ),
               ),
             ],
@@ -266,6 +267,7 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
   }
 
   Widget _buildTextField(
+    BuildContext context,
     String label,
     TextEditingController controller,
     IconData icon, {
@@ -287,18 +289,18 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
       },
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Colors.grey[600]),
-        prefixIcon: Icon(icon, color: AppColors.primary.withOpacity(0.7)),
+        labelStyle: TextStyle(color: AppColors.textSecondaryOf(context)),
+        prefixIcon: Icon(icon, color: AppColors.primaryOf(context).withOpacity(0.7)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey[200]!),
+          borderSide: BorderSide(color: AppColors.borderOf(context)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderSide: BorderSide(color: AppColors.primaryOf(context), width: 2),
         ),
         filled: true,
-        fillColor: Colors.grey[50],
+        fillColor: AppColors.surfaceAltOf(context),
         counterText: "",
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -309,6 +311,7 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
   }
 
   Widget _buildDropdown(
+    BuildContext context,
     String label,
     List<String> items,
     String value,
@@ -322,24 +325,24 @@ class _AddTeacherScreenState extends State<AddTeacherScreen> {
       onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Colors.grey[600]),
+        labelStyle: TextStyle(color: AppColors.textSecondaryOf(context)),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey[200]!),
+          borderSide: BorderSide(color: AppColors.borderOf(context)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderSide: BorderSide(color: AppColors.primaryOf(context), width: 2),
         ),
         filled: true,
-        fillColor: Colors.grey[50],
+        fillColor: AppColors.surfaceAltOf(context),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 16,
         ),
       ),
-      icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
+      icon: Icon(Icons.keyboard_arrow_down, color: AppColors.primaryOf(context)),
     );
   }
 }
