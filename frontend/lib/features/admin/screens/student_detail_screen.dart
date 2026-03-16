@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/models/student.dart';
-import 'package:admin_app/models/fee.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/models/student.dart';
+import 'package:ashadeep/models/fee.dart';
 import 'package:intl/intl.dart';
 
 class StudentDetailScreen extends StatefulWidget {
@@ -22,23 +22,18 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        title: Text(
-          widget.student.name,
-          style: AppTextStyles.heading2.copyWith(color: Colors.white),
-        ),
-        backgroundColor: AppColors.primary,
-        elevation: 0,
+        title: Text(widget.student.name),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildProfileCard(),
+            _buildProfileCard(context),
             const SizedBox(height: 24),
-            Text('Fee Management', style: AppTextStyles.heading2),
+            Text('Fee Management', style: AppTextStyles.heading2(context)),
             const SizedBox(height: 12),
             ListView.builder(
               shrinkWrap: true,
@@ -51,7 +46,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                     !['10', '12'].contains(widget.student.className)) {
                   return const SizedBox.shrink();
                 }
-                return _buildFeeItem(fee);
+                return _buildFeeItem(context, fee);
               },
             ),
           ],
@@ -60,19 +55,12 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
     );
   }
 
-  Widget _buildProfileCard() {
+  Widget _buildProfileCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
       ),
       child: Column(
         children: [
@@ -80,7 +68,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
             children: [
               CircleAvatar(
                 radius: 40,
-                backgroundColor: AppColors.primary.withOpacity(0.1),
+                backgroundColor: AppColors.primaryOf(context).withOpacity(0.1),
                 backgroundImage: widget.student.photoUrl.startsWith('http')
                     ? NetworkImage(widget.student.photoUrl)
                     : AssetImage(widget.student.photoUrl) as ImageProvider,
@@ -92,16 +80,16 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(widget.student.name, style: AppTextStyles.heading2),
+                    Text(widget.student.name, style: AppTextStyles.heading2(context)),
                     const SizedBox(height: 4),
                     Text(
                       'Class: ${widget.student.className} | Admn No: ${widget.student.admissionNumber}',
-                      style: AppTextStyles.body,
+                      style: AppTextStyles.body(context),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Gender: ${widget.student.gender}',
-                      style: AppTextStyles.body,
+                      style: AppTextStyles.body(context),
                     ),
                   ],
                 ),
@@ -109,16 +97,16 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
             ],
           ),
           const Divider(height: 30),
-          _buildInfoRow('Father\'s Name', widget.student.fatherName),
+          _buildInfoRow(context, 'Father\'s Name', widget.student.fatherName),
           const SizedBox(height: 10),
-          _buildInfoRow('Mother\'s Name', widget.student.motherName),
+          _buildInfoRow(context, 'Mother\'s Name', widget.student.motherName),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Aadhaar No:',
-                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold),
+                style: AppTextStyles.body(context).copyWith(fontWeight: FontWeight.bold),
               ),
               Row(
                 children: [
@@ -134,14 +122,14 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                         : widget.student.aadhaar.isNotEmpty
                         ? 'XXXX'
                         : 'N/A',
-                    style: AppTextStyles.body,
+                    style: AppTextStyles.body(context),
                   ),
                   IconButton(
                     icon: Icon(
                       _isAadhaarVisible
                           ? Icons.visibility_off
                           : Icons.visibility,
-                      color: AppColors.primary,
+                      color: AppColors.primaryOf(context),
                     ),
                     onPressed: () {
                       setState(() {
@@ -158,26 +146,26 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
+  Widget _buildInfoRow(BuildContext context, String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           '$label:',
-          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold),
+          style: AppTextStyles.body(context).copyWith(fontWeight: FontWeight.bold),
         ),
-        Text(value, style: AppTextStyles.body),
+        Text(value, style: AppTextStyles.body(context)),
       ],
     );
   }
 
-  Widget _buildFeeItem(Fee fee) {
+  Widget _buildFeeItem(BuildContext context, Fee fee) {
     Color statusColor;
     IconData statusIcon;
 
     switch (fee.status) {
       case 'Paid':
-        statusColor = Colors.green;
+        statusColor = AppColors.success;
         statusIcon = Icons.check_circle;
         break;
       case 'Late':
@@ -199,7 +187,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
         ),
         title: Text(
           fee.feeType,
-          style: AppTextStyles.heading2.copyWith(fontSize: 16),
+          style: AppTextStyles.heading2(context).copyWith(fontSize: 16),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,17 +203,17 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                   builder: (context) => _buildFeeHistory(context, fee.feeType),
                 );
               },
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 4.0),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4.0),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.history, size: 14, color: Colors.blue),
-                    SizedBox(width: 4),
+                    Icon(Icons.history, size: 14, color: AppColors.primaryOf(context)),
+                    const SizedBox(width: 4),
                     Text(
                       'View History',
                       style: TextStyle(
-                        color: Colors.blue,
+                        color: AppColors.primaryOf(context),
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -238,7 +226,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
         ),
         trailing: Text(
           '₹${fee.amount.toStringAsFixed(0)}',
-          style: AppTextStyles.heading2.copyWith(fontSize: 16),
+          style: AppTextStyles.heading2(context).copyWith(fontSize: 16),
         ),
         children: [
           Padding(
@@ -249,16 +237,16 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                 if (fee.status == 'Paid')
                   Text(
                     'Paid on: ${DateFormat('dd MMM yyyy').format(fee.paymentDate!)}',
-                    style: const TextStyle(color: Colors.green),
+                    style: TextStyle(color: AppColors.success),
                   ),
                 if (fee.remarks != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0),
                     child: Text(
                       fee.remarks!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontStyle: FontStyle.italic,
-                        color: Colors.grey,
+                        color: AppColors.textTertiaryOf(context),
                       ),
                     ),
                   ),
@@ -272,6 +260,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                           label: const Text('Send Reminder'),
                           onPressed: () {
                             _showSmsSimulationDialog(
+                              context,
                               "Dear Parent, current status for ${widget.student.name}'s ${fee.feeType} is PENDING. Please pay ₹${fee.amount} by ${DateFormat('dd MMM').format(fee.dueDate)} to avoid late fees.",
                               "Reminder Sent",
                             );
@@ -282,7 +271,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                     Expanded(
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.primaryOf(context),
                         ),
                         icon: const Icon(Icons.edit, color: Colors.white),
                         label: const Text(
@@ -291,7 +280,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                         ),
                         onPressed: () {
                           // Show Edit Dialog
-                          _showEditStatusDialog(fee);
+                          _showEditStatusDialog(context, fee);
                         },
                       ),
                     ),
@@ -305,7 +294,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
     );
   }
 
-  void _showSmsSimulationDialog(String message, String title) {
+  void _showSmsSimulationDialog(BuildContext context, String message, String title) {
     showDialog(
       context: context,
       builder: (context) {
@@ -335,7 +324,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                 ),
                 child: Text(
                   message,
-                  style: AppTextStyles.body.copyWith(fontSize: 14),
+                  style: AppTextStyles.body(context).copyWith(fontSize: 14),
                 ),
               ),
             ],
@@ -351,7 +340,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
     );
   }
 
-  void _showEditStatusDialog(Fee fee) {
+  void _showEditStatusDialog(BuildContext context, Fee fee) {
     showDialog(
       context: context,
       builder: (context) {
@@ -363,7 +352,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               ListTile(
                 title: const Text('Mark as Paid'),
                 subtitle: const Text('Will send payment confirmation SMS'),
-                leading: const Icon(Icons.check_circle, color: Colors.green),
+                leading: const Icon(Icons.check_circle, color: AppColors.success),
                 onTap: () {
                   setState(() {
                     fee.status = 'Paid';
@@ -373,6 +362,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                   });
                   Navigator.pop(context);
                   _showSmsSimulationDialog(
+                    context,
                     "Dear Parent, received ₹${fee.amount} for ${widget.student.name}'s ${fee.feeType}. Thank you.",
                     "Payment Confirmation",
                   );
@@ -406,10 +396,10 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$feeType History', style: AppTextStyles.heading2),
+          Text('$feeType History', style: AppTextStyles.heading2(context)),
           const SizedBox(height: 16),
           ListTile(
-            leading: const Icon(Icons.check_circle, color: Colors.green),
+            leading: const Icon(Icons.check_circle, color: AppColors.success),
             title: const Text('Paid - Jan 2025'),
             subtitle: const Text('Via UPI • 10 Jan 2025'),
             trailing: const Text(
@@ -418,7 +408,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.check_circle, color: Colors.green),
+            leading: const Icon(Icons.check_circle, color: AppColors.success),
             title: const Text('Paid - Dec 2024'),
             subtitle: const Text('Via Cash • 05 Dec 2024'),
             trailing: const Text(
