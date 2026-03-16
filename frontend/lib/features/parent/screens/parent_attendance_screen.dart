@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/services/attendance_service.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/services/attendance_service.dart';
 
 class ParentAttendanceScreen extends StatefulWidget {
   const ParentAttendanceScreen({super.key});
@@ -50,11 +50,11 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
   Color _getStatusColor(String status) {
     switch (status) {
       case 'Present':
-        return const Color(0xFF4CAF50); // Soft Green
+        return AppColors.success;
       case 'Absent':
-        return const Color(0xFFEF5350); // Soft Red
+        return AppColors.error;
       case 'Holiday':
-        return const Color(0xFFFFCA28); // Amber
+        return AppColors.warning;
       case 'Late':
         return const Color(0xFF42A5F5); // Blue
       default:
@@ -65,16 +65,13 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA), // Light Grayish Blue
       appBar: AppBar(
         title: const Text(
           'My Attendance',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -87,15 +84,8 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
                     margin: const EdgeInsets.symmetric(horizontal: 20),
                     padding: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.shade200,
-                          blurRadius: 15,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
                     ),
                     child: TableCalendar(
                       firstDay: DateTime.utc(2025, 1, 1),
@@ -105,20 +95,20 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
                       availableCalendarFormats: const {
                         CalendarFormat.month: 'Month',
                       },
-                      headerStyle: const HeaderStyle(
+                      headerStyle: HeaderStyle(
                         titleCentered: true,
                         formatButtonVisible: false,
-                        titleTextStyle: TextStyle(
+                        titleTextStyle: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                         leftChevronIcon: Icon(
                           Icons.chevron_left_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.primaryOf(context),
                         ),
                         rightChevronIcon: Icon(
                           Icons.chevron_right_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.primaryOf(context),
                         ),
                       ),
                       selectedDayPredicate: (day) {
@@ -139,11 +129,11 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
                       calendarStyle: CalendarStyle(
                         outsideDaysVisible: false,
                         todayDecoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.3),
+                          color: AppColors.primaryOf(context).withOpacity(0.3),
                           shape: BoxShape.circle,
                         ),
-                        selectedDecoration: const BoxDecoration(
-                          color: AppColors.primary,
+                        selectedDecoration: BoxDecoration(
+                          color: AppColors.primaryOf(context),
                           shape: BoxShape.circle,
                         ),
                         markerDecoration: const BoxDecoration(
@@ -199,15 +189,8 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
       margin: const EdgeInsets.all(20),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.shade200,
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
       ),
       child: Column(
         children: [
@@ -217,21 +200,27 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     "Overall",
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                    style: TextStyle(
+                      color: AppColors.textSecondaryOf(context),
+                      fontSize: 14,
+                    ),
                   ),
                   Text(
                     "${presentPercent.toStringAsFixed(0)}%",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 32,
-                      color: Colors.black87,
+                      color: AppColors.textPrimaryOf(context),
                     ),
                   ),
-                  const Text(
+                  Text(
                     "Attendance",
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                    style: TextStyle(
+                      color: AppColors.textSecondaryOf(context),
+                      fontSize: 14,
+                    ),
                   ),
                 ],
               ),
@@ -244,14 +233,14 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
                     centerSpaceRadius: 35,
                     sections: [
                       PieChartSectionData(
-                        color: const Color(0xFF4CAF50),
+                        color: AppColors.success,
                         value: totalPresent.toDouble(),
                         title: '',
                         radius: 15,
                         showTitle: false,
                       ),
                       PieChartSectionData(
-                        color: const Color(0xFFEF5350),
+                        color: AppColors.error,
                         value: totalAbsent.toDouble(),
                         title: '',
                         radius: 15,
@@ -270,12 +259,12 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
               _buildLegendItem(
                 "Present",
                 "$totalPresent",
-                const Color(0xFF4CAF50),
+                AppColors.success,
               ),
               _buildLegendItem(
                 "Absent",
                 "$totalAbsent",
-                const Color(0xFFEF5350),
+                AppColors.error,
               ),
               _buildLegendItem("Late", "1", const Color(0xFF42A5F5)),
             ],
@@ -327,7 +316,7 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
         children: [
           Text(
             "Needs Attention",
-            style: AppTextStyles.heading2.copyWith(color: Colors.blueGrey),
+            style: AppTextStyles.heading2(context),
           ),
           const SizedBox(height: 12),
           ListView.builder(
@@ -340,12 +329,9 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey.shade100),
-                  boxShadow: [
-                    BoxShadow(color: Colors.grey.shade100, blurRadius: 4),
-                  ],
+                  border: Border.all(color: AppColors.borderOf(context)),
                 ),
                 child: Row(
                   children: [
@@ -377,8 +363,8 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
                           ),
                           Text(
                             DateFormat('EEEE').format(entry.key),
-                            style: const TextStyle(
-                              color: Colors.grey,
+                            style: TextStyle(
+                              color: AppColors.textSecondaryOf(context),
                               fontSize: 12,
                             ),
                           ),
@@ -418,6 +404,16 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
 
     final events = _getEventsForDay(_selectedDay!);
     final formattedDate = DateFormat('EEEE, d MMMM y').format(_selectedDay!);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final gradientColors = isDark
+        ? [
+            const Color(0xFF5C6BC0).withOpacity(0.8),
+            const Color(0xFF3949AB).withOpacity(0.8),
+          ]
+        : [
+            const Color(0xFF1A237E).withOpacity(0.8),
+            const Color(0xFF0D1454).withOpacity(0.8),
+          ];
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -425,21 +421,11 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            const Color(0xFF6A11CB).withOpacity(0.8),
-            const Color(0xFF2575FC).withOpacity(0.8),
-          ],
+          colors: gradientColors,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2575FC).withOpacity(0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -480,10 +466,10 @@ class _ParentAttendanceScreenState extends State<ParentAttendanceScreen> {
               ],
             )
           else
-            const Text(
+            Text(
               'No records for this day.',
               style: TextStyle(
-                color: Colors.white70,
+                color: Colors.white.withOpacity(0.8),
                 fontStyle: FontStyle.italic,
               ),
             ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/services/fee_service.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/services/fee_service.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 class ParentFeesScreen extends StatefulWidget {
@@ -67,17 +67,17 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
 
     if (verified) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Payment Successful & Verified!"),
-          backgroundColor: Colors.green,
+        SnackBar(
+          content: const Text("Payment Successful & Verified!"),
+          backgroundColor: AppColors.success,
         ),
       );
       _loadFees(); // Reload fees, moving pending to paid
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Failed to verify signature with server."),
-          backgroundColor: Colors.red,
+        SnackBar(
+          content: const Text("Failed to verify signature with server."),
+          backgroundColor: AppColors.error,
         ),
       );
     }
@@ -87,7 +87,7 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text("Payment Failed: \${response.message}"),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.error,
       ),
     );
   }
@@ -136,15 +136,17 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
       }
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final headerGradientColors = isDark
+        ? [const Color(0xFF5C6BC0), const Color(0xFF3949AB)]
+        : [const Color(0xFF1A237E), const Color(0xFF0D1454)];
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
         title: const Text(
           'Fee Payment',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: Colors.black),
         elevation: 0,
         centerTitle: true,
       ),
@@ -163,19 +165,12 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
                       height: 200,
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFff9966), Color(0xFFff5e62)],
+                        gradient: LinearGradient(
+                          colors: headerGradientColors,
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFff5e62).withOpacity(0.4),
-                            blurRadius: 15,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,10 +179,10 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
+                              Text(
                                 "Total Pending",
                                 style: TextStyle(
-                                  color: Colors.white70,
+                                  color: Colors.white.withOpacity(0.8),
                                   fontSize: 16,
                                 ),
                               ),
@@ -210,10 +205,10 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
+                              Text(
                                 "Due by 10 Oct 2025",
                                 style: TextStyle(
-                                  color: Colors.white70,
+                                  color: Colors.white.withOpacity(0.8),
                                   fontSize: 14,
                                 ),
                               ),
@@ -227,9 +222,7 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
                     // 2. Fee Breakdown
                     Text(
                       "Fee Breakdown",
-                      style: AppTextStyles.heading2.copyWith(
-                        color: Colors.blueGrey,
-                      ),
+                      style: AppTextStyles.heading2(context),
                     ),
                     const SizedBox(height: 16),
                     ListView.builder(
@@ -243,19 +236,12 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
                           margin: const EdgeInsets.only(bottom: 16),
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.surface,
                             borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.shade100,
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
                             border: Border.all(
                               color: isPaid
-                                  ? Colors.green.withOpacity(0.1)
-                                  : Colors.orange.withOpacity(0.1),
+                                  ? AppColors.success.withOpacity(0.1)
+                                  : AppColors.warning.withOpacity(0.1),
                             ),
                           ),
                           child: Row(
@@ -277,13 +263,17 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
                                       Icon(
                                         Icons.calendar_today,
                                         size: 12,
-                                        color: Colors.grey.shade500,
+                                        color: AppColors.textTertiaryOf(
+                                          context,
+                                        ),
                                       ),
                                       const SizedBox(width: 4),
                                       Text(
                                         "Due: ${fee['dueDate']}",
                                         style: TextStyle(
-                                          color: Colors.grey.shade600,
+                                          color: AppColors.textSecondaryOf(
+                                            context,
+                                          ),
                                           fontSize: 13,
                                         ),
                                       ),
@@ -309,13 +299,15 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.green.withOpacity(0.1),
+                                        color: AppColors.success.withOpacity(
+                                          0.1,
+                                        ),
                                         borderRadius: BorderRadius.circular(20),
                                       ),
-                                      child: const Text(
+                                      child: Text(
                                         'PAID',
                                         style: TextStyle(
-                                          color: Colors.green,
+                                          color: AppColors.success,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -330,8 +322,8 @@ class _ParentFeesScreenState extends State<ParentFeesScreen>
                                               (fee['amount'] as num).toDouble(),
                                             ),
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: const Color(
-                                            0xFFff5e62,
+                                          backgroundColor: AppColors.primaryOf(
+                                            context,
                                           ),
                                           foregroundColor: Colors.white,
                                           padding: const EdgeInsets.symmetric(

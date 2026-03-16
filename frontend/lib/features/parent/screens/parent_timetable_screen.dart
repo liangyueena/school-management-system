@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ashadeep/utils/constants.dart';
 
 class ParentTimetableScreen extends StatefulWidget {
   const ParentTimetableScreen({super.key});
@@ -25,14 +26,11 @@ class _ParentTimetableScreenState extends State<ParentTimetableScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
         title: const Text(
           'Class Timetable',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: Colors.black),
         elevation: 0,
         centerTitle: true,
       ),
@@ -60,28 +58,17 @@ class _ParentTimetableScreenState extends State<ParentTimetableScreen>
                     ),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: isSelected ? Colors.black : Colors.white,
+                      color: isSelected
+                          ? AppColors.primaryOf(context)
+                          : Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(30),
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
-                              ),
-                            ]
-                          : [
-                              BoxShadow(
-                                color: Colors.grey.shade100,
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
                     ),
                     child: Text(
                       day,
                       style: TextStyle(
-                        color: isSelected ? Colors.white : Colors.grey.shade600,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.textSecondaryOf(context),
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -123,18 +110,15 @@ class _ParentTimetableScreenState extends State<ParentTimetableScreen>
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isBreak ? const Color(0xFFFFF3E0) : Colors.white,
+            color: isBreak
+                ? AppColors.warning.withOpacity(0.08)
+                : Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isBreak ? Colors.orange.shade200 : Colors.white,
+              color: isBreak
+                  ? AppColors.warning.withOpacity(0.3)
+                  : AppColors.borderOf(context),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.shade100,
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
           ),
           child: Row(
             children: [
@@ -145,8 +129,8 @@ class _ParentTimetableScreenState extends State<ParentTimetableScreen>
                 ),
                 decoration: BoxDecoration(
                   color: isBreak
-                      ? Colors.orange.shade100
-                      : const Color(0xFFF0F4FF),
+                      ? AppColors.warning.withOpacity(0.15)
+                      : AppColors.primaryOf(context).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -154,8 +138,8 @@ class _ParentTimetableScreenState extends State<ParentTimetableScreen>
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: isBreak
-                        ? Colors.deepOrange
-                        : const Color(0xFF4FACFE),
+                        ? AppColors.warning
+                        : AppColors.primaryOf(context),
                     fontSize: 12,
                   ),
                 ),
@@ -180,13 +164,13 @@ class _ParentTimetableScreenState extends State<ParentTimetableScreen>
                           Icon(
                             Icons.person_outline_rounded,
                             size: 14,
-                            color: Colors.grey.shade500,
+                            color: AppColors.textTertiaryOf(context),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             slot['teacher']!,
                             style: TextStyle(
-                              color: Colors.grey.shade600,
+                              color: AppColors.textSecondaryOf(context),
                               fontSize: 13,
                             ),
                           ),
@@ -200,13 +184,13 @@ class _ParentTimetableScreenState extends State<ParentTimetableScreen>
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade50,
+                    color: AppColors.surfaceAltOf(context),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.class_outlined,
                     size: 20,
-                    color: Colors.grey.shade400,
+                    color: AppColors.textTertiaryOf(context),
                   ),
                 ),
             ],

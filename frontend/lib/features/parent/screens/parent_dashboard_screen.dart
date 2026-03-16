@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/widgets/fade_in_list_item.dart';
-import 'package:admin_app/screens/login_screen.dart';
-import 'package:admin_app/screens/profile_screen.dart';
-import 'package:admin_app/core/services/auth_service.dart';
-import 'package:admin_app/features/parent/screens/parent_ward_details_screen.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/widgets/fade_in_list_item.dart';
+import 'package:ashadeep/screens/login_screen.dart';
+import 'package:ashadeep/screens/profile_screen.dart';
+import 'package:ashadeep/core/services/auth_service.dart';
+import 'package:ashadeep/features/parent/screens/parent_ward_details_screen.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -94,6 +94,11 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final headerGradientColors = isDark
+        ? [const Color(0xFF5C6BC0), const Color(0xFF3949AB)]
+        : [const Color(0xFF1A237E), const Color(0xFF0D1454)];
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, dynamic result) {
@@ -122,7 +127,6 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen>
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.grey.shade50,
         body: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
@@ -133,16 +137,13 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen>
               elevation: 0,
               backgroundColor: Colors.transparent,
               flexibleSpace: Container(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      Color(0xFF6A11CB),
-                      Color(0xFF2575FC),
-                    ], // Modern Blue-Purple
+                    colors: headerGradientColors,
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.vertical(
+                  borderRadius: const BorderRadius.vertical(
                     bottom: Radius.circular(30),
                   ),
                 ),
@@ -197,9 +198,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen>
                           index: 0,
                           child: Text(
                             "My Wards",
-                            style: AppTextStyles.heading2.copyWith(
-                              color: Colors.blueGrey,
-                            ),
+                            style: AppTextStyles.heading2(context),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -236,6 +235,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen>
                                           );
                                         },
                                         child: _buildWardProfileCard(
+                                          context,
                                           ward['name'] ?? 'Unknown',
                                           classStr,
                                           ward['admissionNumber'] ?? 'N/A',
@@ -258,22 +258,32 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen>
     );
   }
 
-  Widget _buildWardProfileCard(String name, String className, String admNo) {
+  Widget _buildWardProfileCard(
+    BuildContext context,
+    String name,
+    String className,
+    String admNo,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardGradientColors = isDark
+        ? [const Color(0xFF5C6BC0), const Color(0xFF3949AB)]
+        : [const Color(0xFF1A237E), const Color(0xFF0D1454)];
+    final shadowColor = isDark
+        ? const Color(0xFF5C6BC0).withOpacity(0.4)
+        : const Color(0xFF1A237E).withOpacity(0.4);
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFF11998e),
-            Color(0xFF38ef7d),
-          ], // Modern Green Gradient
+        gradient: LinearGradient(
+          colors: cardGradientColors,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF11998e).withOpacity(0.4),
+            color: shadowColor,
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -290,13 +300,13 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen>
                 BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4),
               ],
             ),
-            child: const CircleAvatar(
+            child: CircleAvatar(
               radius: 35,
-              backgroundColor: Color(0xFFE8F5E9),
+              backgroundColor: AppColors.primaryOf(context).withOpacity(0.15),
               child: Icon(
                 Icons.person_rounded,
                 size: 40,
-                color: Color(0xFF11998e),
+                color: AppColors.primaryOf(context),
               ),
             ),
           ),
@@ -311,7 +321,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen>
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
@@ -334,7 +344,10 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen>
                 ),
                 Text(
                   "Adm No: $admNo | $className",
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.8),
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),

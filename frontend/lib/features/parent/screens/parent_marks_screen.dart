@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/services/marks_service.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/services/marks_service.dart';
 
 class ParentMarksScreen extends StatefulWidget {
   const ParentMarksScreen({super.key});
@@ -50,10 +50,9 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFFF5F7FA),
+      return Scaffold(
         body: Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
+          child: CircularProgressIndicator(color: AppColors.primaryOf(context)),
         ),
       );
     }
@@ -70,16 +69,13 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
         : (totalObtained / totalMax) * 100;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
         title: const Text(
           'Academic Results',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
@@ -87,9 +83,9 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
           opacity: _fadeAnimation,
           child: Column(
             children: [
-              _buildPerformanceCard(overallPercentage, totalObtained, totalMax),
+              _buildPerformanceCard(context, overallPercentage, totalObtained, totalMax),
               const SizedBox(height: 20),
-              _buildSubjectWiseMarks(),
+              _buildSubjectWiseMarks(context),
             ],
           ),
         ),
@@ -97,23 +93,33 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
     );
   }
 
-  Widget _buildPerformanceCard(double percentage, int obtained, int max) {
+  Widget _buildPerformanceCard(
+    BuildContext context,
+    double percentage,
+    int obtained,
+    int max,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardGradientColors = isDark
+        ? [const Color(0xFF5C6BC0), const Color(0xFF3949AB)]
+        : [const Color(0xFF1A237E), const Color(0xFF0D1454)];
+    final shadowColor = isDark
+        ? const Color(0xFF5C6BC0).withOpacity(0.4)
+        : const Color(0xFF1A237E).withOpacity(0.4);
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            const Color(0xFF2193b0).withOpacity(0.9),
-            const Color(0xFF6dd5ed).withOpacity(0.9),
-          ],
+          colors: cardGradientColors,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2193b0).withOpacity(0.4),
+            color: shadowColor,
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -121,10 +127,10 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
       ),
       child: Column(
         children: [
-          const Text(
+          Text(
             "Overall Performance",
             style: TextStyle(
-              color: Colors.white70,
+              color: Colors.white.withOpacity(0.8),
               fontSize: 16,
               fontWeight: FontWeight.w500,
             ),
@@ -142,7 +148,7 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withOpacity(0.15),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -159,7 +165,7 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
     );
   }
 
-  Widget _buildSubjectWiseMarks() {
+  Widget _buildSubjectWiseMarks(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -167,7 +173,7 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
         children: [
           Text(
             "Subject-wise Score",
-            style: AppTextStyles.heading2.copyWith(color: Colors.blueGrey),
+            style: AppTextStyles.heading2(context),
           ),
           const SizedBox(height: 16),
           ListView.builder(
@@ -180,27 +186,20 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.shade100,
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2193b0).withOpacity(0.1),
+                        color: AppColors.primaryOf(context).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
                         Icons.menu_book_rounded,
-                        color: const Color(0xFF2193b0),
+                        color: AppColors.primaryOf(context),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -218,7 +217,7 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
                           Text(
                             item['examName'],
                             style: TextStyle(
-                              color: Colors.grey.shade600,
+                              color: AppColors.textSecondaryOf(context),
                               fontSize: 12,
                             ),
                           ),
@@ -230,10 +229,10 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
                       children: [
                         Text(
                           "${item['marksObtained']} / ${item['maxMarks']}",
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
-                            color: Color(0xFF2193b0),
+                            color: AppColors.primaryOf(context),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -243,13 +242,13 @@ class _ParentMarksScreenState extends State<ParentMarksScreen>
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.amber.withOpacity(0.2),
+                            color: AppColors.warning.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             "Grade: ${item['grade']}",
-                            style: const TextStyle(
-                              color: Colors.orange,
+                            style: TextStyle(
+                              color: AppColors.warning,
                               fontWeight: FontWeight.bold,
                               fontSize: 10,
                             ),

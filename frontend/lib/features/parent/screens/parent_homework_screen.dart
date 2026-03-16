@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ashadeep/utils/constants.dart';
 
 class ParentHomeworkScreen extends StatefulWidget {
   const ParentHomeworkScreen({super.key});
@@ -28,45 +29,37 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tabGradientColors = isDark
+        ? [const Color(0xFF5C6BC0), const Color(0xFF3949AB)]
+        : [const Color(0xFF1A237E), const Color(0xFF0D1454)];
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
         title: const Text(
           'Assignments',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.black),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(60),
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(color: Colors.grey.shade200, blurRadius: 10),
-              ],
             ),
             child: TabBar(
               controller: _tabController,
               labelColor: Colors.white,
-              unselectedLabelColor: Colors.grey.shade600,
+              unselectedLabelColor: AppColors.textSecondaryOf(context),
               indicator: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF6A11CB), Color(0xFF2575FC)],
+                gradient: LinearGradient(
+                  colors: tabGradientColors,
                 ),
                 borderRadius: BorderRadius.circular(26),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF2575FC).withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
               ),
               tabs: const [
                 Tab(text: 'Pending'),
@@ -99,20 +92,20 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen>
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
+                color: AppColors.surfaceAltOf(context),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.assignment_turned_in_rounded,
                 size: 60,
-                color: Colors.grey.shade400,
+                color: AppColors.textTertiaryOf(context),
               ),
             ),
             const SizedBox(height: 20),
             Text(
               "No $filterStatus Assignments",
               style: TextStyle(
-                color: Colors.grey.shade500,
+                color: AppColors.textTertiaryOf(context),
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -132,15 +125,8 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen>
 
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.shade100,
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
           ),
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -172,13 +158,17 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen>
                       Icon(
                         Icons.calendar_today_rounded,
                         size: 14,
-                        color: isPending ? Colors.red : Colors.grey,
+                        color: isPending
+                            ? AppColors.error
+                            : AppColors.textTertiaryOf(context),
                       ),
                       const SizedBox(width: 4),
                       Text(
                         "${task['dueDate']}",
                         style: TextStyle(
-                          color: isPending ? Colors.red : Colors.grey,
+                          color: isPending
+                              ? AppColors.error
+                              : AppColors.textTertiaryOf(context),
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
                         ),
@@ -199,8 +189,8 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen>
               const SizedBox(height: 8),
               Text(
                 task['description'],
-                style: const TextStyle(
-                  color: Colors.grey,
+                style: TextStyle(
+                  color: AppColors.textSecondaryOf(context),
                   fontSize: 14,
                   height: 1.5,
                 ),
@@ -212,7 +202,7 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen>
                   child: ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.black,
+                      backgroundColor: AppColors.primaryOf(context),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -232,9 +222,9 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen>
   }
 
   Color _getSubjectColor(String subject) {
-    if (subject == 'Mathematics') return Colors.blue;
-    if (subject == 'Science') return Colors.green;
-    if (subject == 'English') return Colors.orange;
+    if (subject == 'Mathematics') return AppColors.primary;
+    if (subject == 'Science') return AppColors.success;
+    if (subject == 'English') return AppColors.warning;
     if (subject == 'History') return Colors.brown;
     if (subject == 'Computer') return Colors.purple;
     return Colors.grey;

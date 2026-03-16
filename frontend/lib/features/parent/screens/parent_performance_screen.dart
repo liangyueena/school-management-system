@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:admin_app/utils/constants.dart';
+import 'package:ashadeep/utils/constants.dart';
 
 class ParentPerformanceScreen extends StatefulWidget {
   const ParentPerformanceScreen({super.key});
@@ -52,14 +52,11 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
     final recentExams = currentData['exams'] as List<Map<String, dynamic>>;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
         title: const Text(
           'Academic Performance',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: Colors.black),
         elevation: 0,
         centerTitle: true,
       ),
@@ -76,15 +73,8 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.shade200,
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -100,14 +90,16 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
                           ),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? Colors.black
+                                ? AppColors.primaryOf(context)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(24),
                           ),
                           child: Text(
                             term,
                             style: TextStyle(
-                              color: isSelected ? Colors.white : Colors.grey,
+                              color: isSelected
+                                  ? Colors.white
+                                  : AppColors.textSecondaryOf(context),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -122,22 +114,15 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
               // 1. Performance Chart
               Text(
                 "Subject Analysis",
-                style: AppTextStyles.heading2.copyWith(color: Colors.blueGrey),
+                style: AppTextStyles.heading2(context),
               ),
               const SizedBox(height: 16),
               Container(
                 height: 300,
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.shade200,
-                      blurRadius: 15,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
                 ),
                 child: BarChart(
                   BarChartData(
@@ -174,7 +159,7 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
                                 child: Text(
                                   subjects[value.toInt()],
                                   style: TextStyle(
-                                    color: Colors.grey.shade600,
+                                    color: AppColors.textSecondaryOf(context),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 10,
                                   ),
@@ -200,8 +185,10 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
                       show: true,
                       drawVerticalLine: false,
                       horizontalInterval: 20,
-                      getDrawingHorizontalLine: (value) =>
-                          FlLine(color: Colors.grey.shade100, strokeWidth: 1),
+                      getDrawingHorizontalLine: (value) => FlLine(
+                        color: AppColors.dividerOf(context),
+                        strokeWidth: 1,
+                      ),
                     ),
                     barGroups: subjectMarks.entries
                         .toList()
@@ -230,7 +217,7 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
                                 backDrawRodData: BackgroundBarChartRodData(
                                   show: true,
                                   toY: 100,
-                                  color: Colors.grey.shade50,
+                                  color: AppColors.surfaceAltOf(context),
                                 ),
                               ),
                             ],
@@ -245,7 +232,7 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
               // 2. Recent Exam Results
               Text(
                 "$_selectedTerm Results",
-                style: AppTextStyles.heading2.copyWith(color: Colors.blueGrey),
+                style: AppTextStyles.heading2(context),
               ),
               const SizedBox(height: 16),
               ListView.builder(
@@ -258,15 +245,8 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.shade100,
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
                     ),
                     child: Row(
                       children: [
@@ -312,7 +292,7 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
                                   Text(
                                     "Max Marks: ${exam['total']}",
                                     style: TextStyle(
-                                      color: Colors.grey.shade500,
+                                      color: AppColors.textTertiaryOf(context),
                                       fontSize: 13,
                                     ),
                                   ),
@@ -331,10 +311,10 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
                                 fontSize: 20,
                               ),
                             ),
-                            const Text(
+                            Text(
                               "Marks",
                               style: TextStyle(
-                                color: Colors.grey,
+                                color: AppColors.textTertiaryOf(context),
                                 fontSize: 10,
                               ),
                             ),
@@ -354,16 +334,16 @@ class _ParentPerformanceScreenState extends State<ParentPerformanceScreen>
   }
 
   Color _getBarColor(double value) {
-    if (value >= 90) return const Color(0xFF4CAF50); // Green
-    if (value >= 75) return const Color(0xFF2196F3); // Blue
-    if (value >= 50) return const Color(0xFFFF9800); // Orange
-    return const Color(0xFFF44336); // Red
+    if (value >= 90) return AppColors.success;
+    if (value >= 75) return AppColors.primary;
+    if (value >= 50) return AppColors.warning;
+    return AppColors.error;
   }
 
   Color _getGradeColor(String grade) {
-    if (grade == 'O' || grade == 'A+') return const Color(0xFF4CAF50);
-    if (grade == 'A' || grade == 'B+') return const Color(0xFF2196F3);
-    if (grade == 'B' || grade == 'C') return const Color(0xFFFF9800);
-    return const Color(0xFFF44336);
+    if (grade == 'O' || grade == 'A+') return AppColors.success;
+    if (grade == 'A' || grade == 'B+') return AppColors.primary;
+    if (grade == 'B' || grade == 'C') return AppColors.warning;
+    return AppColors.error;
   }
 }
