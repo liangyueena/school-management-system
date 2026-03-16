@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/widgets/fade_in_list_item.dart';
-import 'package:admin_app/features/admin/screens/student_list_screen.dart';
-import 'package:admin_app/features/admin/screens/teacher_attendance_screen.dart';
-import 'package:admin_app/features/admin/screens/teacher_list_screen.dart';
-import 'package:admin_app/features/admin/screens/class_management_screen.dart';
-import 'package:admin_app/features/admin/screens/edit_timetable_screen.dart';
-import 'package:admin_app/features/admin/screens/send_notices_screen.dart';
-import 'package:admin_app/features/admin/screens/reports_dashboard_screen.dart';
-import 'package:admin_app/screens/login_screen.dart'; // Import LoginScreen
-import 'package:admin_app/screens/profile_screen.dart'; // Import ProfileScreen
-import 'package:admin_app/core/services/auth_service.dart';
-import 'package:admin_app/features/admin/screens/bulk_import_screen.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/widgets/fade_in_list_item.dart';
+import 'package:ashadeep/features/admin/screens/student_list_screen.dart';
+import 'package:ashadeep/features/admin/screens/teacher_attendance_screen.dart';
+import 'package:ashadeep/features/admin/screens/teacher_list_screen.dart';
+import 'package:ashadeep/features/admin/screens/class_management_screen.dart';
+import 'package:ashadeep/features/admin/screens/edit_timetable_screen.dart';
+import 'package:ashadeep/features/admin/screens/send_notices_screen.dart';
+import 'package:ashadeep/features/admin/screens/reports_dashboard_screen.dart';
+import 'package:ashadeep/screens/login_screen.dart';
+import 'package:ashadeep/screens/profile_screen.dart';
+import 'package:ashadeep/core/services/auth_service.dart';
+import 'package:ashadeep/features/admin/screens/bulk_import_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -26,14 +26,22 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   DateTime? _lastPressedAt;
   int _studentCount = 0;
+  int _teacherCount = 0;
   bool _isLoadingStats = true;
-  String _adminName = 'Admin User'; // Default until fetched
+  String _adminName = 'Admin User';
 
   @override
   void initState() {
     super.initState();
-    _fetchDashboardStats();
-    _fetchAdminProfile();
+    _loadAllData();
+  }
+
+  Future<void> _loadAllData() async {
+    setState(() => _isLoadingStats = true);
+    await Future.wait([
+      _fetchDashboardStats(),
+      _fetchAdminProfile(),
+    ]);
   }
 
   Future<void> _fetchAdminProfile() async {
@@ -62,18 +70,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
         return;
       }
 
-      final url = Uri.parse('${ApiConstants.baseUrl}/students');
-      final response = await http.get(
-        url,
+      // Fetch students count (paginated response)
+      final studentsUrl = Uri.parse('${ApiConstants.baseUrl}/students?size=1');
+      final studentsResponse = await http.get(
+        studentsUrl,
         headers: {'Authorization': 'Bearer $token'},
       );
 
-      if (response.statusCode == 200) {
-        final List<dynamic> data = json.decode(response.body);
-        setState(() {
-          _studentCount = data.length;
-          _isLoadingStats = false;
-        });
+      if (studentsResponse.statusCode == 200) {
+        final data = json.decode(studentsResponse.body);
+        if (mounted) {
+          setState(() {
+            _studentCount = data['totalElements'] ?? 0;
+          });
+        }
+      }
+
+      // Fetch teachers count (paginated response)
+      final teachersUrl = Uri.parse('${ApiConstants.baseUrl}/teachers?size=1');
+      final teachersResponse = await http.get(
+        teachersUrl,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (teachersResponse.statusCode == 200) {
+        final data = json.decode(teachersResponse.body);
+        if (mounted) {
+          setState(() {
+            _teacherCount = data['totalElements'] ?? 0;
+            _isLoadingStats = false;
+          });
+        }
       } else {
         setState(() => _isLoadingStats = false);
       }
@@ -112,17 +139,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.backgroundOf(context),
         appBar: AppBar(
-          title: const Text(
-            'Admin Dashboard',
-            style: TextStyle(color: Colors.white),
-          ),
-          backgroundColor: AppColors.primary,
-          elevation: 0,
+          title: const Text('Admin Dashboard'),
           actions: [
             IconButton(
-              icon: const Icon(Icons.logout, color: Colors.white),
+              icon: const Icon(Icons.refresh),
+              tooltip: 'Refresh Data',
+              onPressed: () {
+                _loadAllData();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Refreshing data...'),
+                    duration: Duration(seconds: 1),
+                  ),
+                );
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.logout),
               onPressed: () async {
                 await AuthService().logout();
                 if (!context.mounted) return;
@@ -138,7 +173,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             padding: EdgeInsets.zero,
             children: [
               UserAccountsDrawerHeader(
-                decoration: const BoxDecoration(color: AppColors.primary),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.lightPrimary, AppColors.darkPrimary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
                 accountName: Text(
                   _adminName,
                   style: const TextStyle(
@@ -147,16 +188,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 accountEmail: const Text('admin@school.edu'),
-                currentAccountPicture: const CircleAvatar(
+                currentAccountPicture: CircleAvatar(
                   backgroundColor: Colors.white,
-                  child: Icon(Icons.person, size: 40, color: AppColors.primary),
+                  child: Icon(Icons.person, size: 40, color: AppColors.primaryOf(context)),
                 ),
               ),
               ListTile(
                 leading: const Icon(Icons.person_outline),
                 title: const Text('My Profile'),
                 onTap: () {
-                  Navigator.pop(context); // close drawer
+                  Navigator.pop(context);
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const ProfileScreen(),
@@ -165,16 +206,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.dashboard),
-                title: const Text('Dashboard'),
-                onTap: () {
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
                 leading: const Icon(Icons.people),
                 title: const Text('Students'),
                 onTap: () {
+                  Navigator.pop(context);
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const StudentListScreen(),
@@ -186,6 +221,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 leading: const Icon(Icons.school),
                 title: const Text('Teachers'),
                 onTap: () {
+                  Navigator.pop(context);
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const TeacherListScreen(),
@@ -210,272 +246,253 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Overview', style: AppTextStyles.heading2),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: FadeInListItem(
-                      index: 0,
-                      child: _buildStatCard(
-                        'Total Students',
-                        _isLoadingStats ? '...' : '$_studentCount',
-                        Icons.people,
-                        Colors.blue,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: FadeInListItem(
-                      index: 1,
-                      child: _buildStatCard(
-                        'Teachers Present',
-                        '0/0',
-                        Icons.school,
-                        Colors.green,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // New Headcount Card
-              FadeInListItem(
-                index: 2,
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Student Demographics',
-                        style: AppTextStyles.heading2.copyWith(fontSize: 16),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // 3. Academic Management
-              FadeInListItem(
-                index: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        body: RefreshIndicator(
+          onRefresh: _loadAllData,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Overview', style: AppTextStyles.heading2(context)),
+                const SizedBox(height: 16),
+                Row(
                   children: [
-                    Text('Academic Management', style: AppTextStyles.heading2),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildActionCard(
-                            context,
-                            'Manage Classes',
-                            Icons.meeting_room,
-                            Colors.orange,
-                            () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const ClassManagementScreen(),
-                                ),
-                              );
-                            },
-                          ),
+                    Expanded(
+                      child: FadeInListItem(
+                        index: 0,
+                        child: _buildClickableStatCard(
+                          context,
+                          'Total Students',
+                          _isLoadingStats ? '...' : '$_studentCount',
+                          Icons.people,
+                          AppColors.primaryOf(context),
+                          () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const StudentListScreen(),
+                              ),
+                            );
+                          },
                         ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: _buildActionCard(
-                            context,
-                            'Manage Timetable',
-                            Icons.calendar_today,
-                            Colors.teal,
-                            () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const EditTimetableScreen(),
-                                ),
-                              );
-                            },
-                          ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: FadeInListItem(
+                        index: 1,
+                        child: _buildClickableStatCard(
+                          context,
+                          'Total Teachers',
+                          _isLoadingStats ? '...' : '$_teacherCount',
+                          Icons.school,
+                          AppColors.success,
+                          () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const TeacherListScreen(),
+                              ),
+                            );
+                          },
                         ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 24),
-              FadeInListItem(
-                index: 4,
-                child: Text('Quick Actions', style: AppTextStyles.heading2),
-              ),
-              const SizedBox(height: 16),
-              GridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 2,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                childAspectRatio: 1.5,
-                children: [
-                  FadeInListItem(
-                    index: 5,
-                    child: _buildActionCard(
-                      context,
-                      'Manage Fees',
-                      Icons.payment,
-                      AppColors.primary,
-                      () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const StudentListScreen(),
+                const SizedBox(height: 24),
+
+                // Academic Management
+                FadeInListItem(
+                  index: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Academic Management', style: AppTextStyles.heading2(context)),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildActionCard(
+                              context,
+                              'Manage Classes',
+                              Icons.meeting_room,
+                              AppColors.primaryOf(context),
+                              () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const ClassManagementScreen(),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
-                        );
-                      },
-                    ),
-                  ),
-                  FadeInListItem(
-                    index: 6,
-                    child: _buildActionCard(
-                      context,
-                      'Mark Attendance',
-                      Icons.edit_calendar,
-                      AppColors.secondary,
-                      () {
-                        // Reverting to "Mark Attendance" as per user request
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const TeacherAttendanceScreen(),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: _buildActionCard(
+                              context,
+                              'Manage Timetable',
+                              Icons.calendar_today,
+                              AppColors.primaryOf(context),
+                              () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const EditTimetableScreen(),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
-                        );
-                      },
-                    ),
+                        ],
+                      ),
+                    ],
                   ),
-                  FadeInListItem(
-                    index: 7,
-                    child: _buildActionCard(
-                      context,
-                      'Send Notices',
-                      Icons.message,
-                      Colors.orange,
-                      () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const SendNoticesScreen(),
-                          ),
-                        );
-                      },
+                ),
+                const SizedBox(height: 24),
+                FadeInListItem(
+                  index: 4,
+                  child: Text('Quick Actions', style: AppTextStyles.heading2(context)),
+                ),
+                const SizedBox(height: 16),
+                GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                  childAspectRatio: 1.5,
+                  children: [
+                    FadeInListItem(
+                      index: 5,
+                      child: _buildActionCard(
+                        context,
+                        'Manage Fees',
+                        Icons.payment,
+                        AppColors.primaryOf(context),
+                        () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const StudentListScreen(),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  FadeInListItem(
-                    index: 8,
-                    child: _buildActionCard(
-                      context,
-                      'View Reports',
-                      Icons.bar_chart,
-                      Colors.purple,
-                      () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const ReportsDashboardScreen(),
-                          ),
-                        );
-                      },
+                    FadeInListItem(
+                      index: 6,
+                      child: _buildActionCard(
+                        context,
+                        'Mark Attendance',
+                        Icons.edit_calendar,
+                        AppColors.primaryOf(context),
+                        () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const TeacherAttendanceScreen(),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  FadeInListItem(
-                    index: 9,
-                    child: _buildActionCard(
-                      context,
-                      'Bulk Import',
-                      Icons.upload_file,
-                      Colors.indigo,
-                      () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const BulkImportScreen(),
-                          ),
-                        );
-                      },
+                    FadeInListItem(
+                      index: 7,
+                      child: _buildActionCard(
+                        context,
+                        'Send Notices',
+                        Icons.message,
+                        AppColors.primaryOf(context),
+                        () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const SendNoticesScreen(),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    FadeInListItem(
+                      index: 8,
+                      child: _buildActionCard(
+                        context,
+                        'View Reports',
+                        Icons.bar_chart,
+                        AppColors.primaryOf(context),
+                        () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const ReportsDashboardScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    FadeInListItem(
+                      index: 9,
+                      child: _buildActionCard(
+                        context,
+                        'Bulk Import',
+                        Icons.upload_file,
+                        AppColors.primaryOf(context),
+                        () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const BulkImportScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildStatCard(
+  Widget _buildClickableStatCard(
+    BuildContext context,
     String title,
     String value,
     IconData icon,
     Color color,
+    VoidCallback onTap,
   ) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            offset: const Offset(0, 5),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Icon(icon, color: color, size: 30),
+                  Icon(Icons.arrow_forward_ios, color: AppColors.textTertiaryOf(context), size: 16),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(value, style: AppTextStyles.heading2(context).copyWith(fontSize: 28)),
+              const SizedBox(height: 4),
+              Text(title, style: AppTextStyles.body(context).copyWith(fontSize: 14)),
+            ],
           ),
-        ],
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color, size: 30),
-          const SizedBox(height: 12),
-          Text(value, style: AppTextStyles.heading2.copyWith(fontSize: 28)),
-          const SizedBox(height: 4),
-          Text(title, style: AppTextStyles.body.copyWith(fontSize: 14)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGenderStat(
-    String label,
-    String count,
-    IconData icon,
-    Color color,
-  ) {
-    return Column(
-      children: [
-        Icon(icon, color: color, size: 30),
-        const SizedBox(height: 4),
-        Text(count, style: AppTextStyles.heading2.copyWith(fontSize: 20)),
-        Text(label, style: AppTextStyles.body),
-      ],
     );
   }
 
@@ -487,10 +504,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     VoidCallback onTap,
   ) {
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(16),
-      elevation: 4,
-      shadowColor: Colors.black12,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
@@ -504,7 +519,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Icon(icon, color: color, size: 28),
               ),
               const SizedBox(height: 12),
-              Text(title, style: AppTextStyles.heading2.copyWith(fontSize: 16)),
+              Text(title, style: AppTextStyles.heading2(context).copyWith(fontSize: 16)),
             ],
           ),
         ),
