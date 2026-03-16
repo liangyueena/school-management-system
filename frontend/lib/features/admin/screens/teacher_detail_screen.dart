@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/features/admin/screens/teacher_full_report_screen.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/features/admin/screens/teacher_full_report_screen.dart';
 
 class TeacherDetailScreen extends StatelessWidget {
   final String teacherId;
@@ -11,10 +11,9 @@ class TeacherDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        title: Text(name, style: const TextStyle(color: Colors.white)),
-        backgroundColor: AppColors.primary,
+        title: Text(name),
         elevation: 0,
         actions: [
           IconButton(
@@ -34,36 +33,35 @@ class TeacherDetailScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 30,
-                    backgroundColor: AppColors.secondary.withOpacity(0.1),
-                    child: const Icon(Icons.person, size: 40, color: AppColors.secondary),
+                    backgroundColor: AppColors.secondaryOf(context).withOpacity(0.1),
+                    child: Icon(Icons.person, size: 40, color: AppColors.secondaryOf(context)),
                   ),
                   const SizedBox(width: 16),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(name, style: AppTextStyles.heading2),
-                      Text('ID: $teacherId • Senior Teacher', style: AppTextStyles.body),
+                      Text(name, style: AppTextStyles.heading2(context)),
+                      Text('ID: $teacherId • Senior Teacher', style: AppTextStyles.body(context)),
                     ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            
+
             // Actions
             Row(
               children: [
                 Expanded(
                   child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, padding: const EdgeInsets.symmetric(vertical: 12)),
+                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.warning, padding: const EdgeInsets.symmetric(vertical: 12)),
                     icon: const Icon(Icons.notifications_active, color: Colors.white),
                     label: const Text('Send Reminder', style: TextStyle(color: Colors.white)),
                     onPressed: () {
@@ -85,10 +83,10 @@ class TeacherDetailScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
-            
-            Text('Attendance History (Last 30 Days)', style: AppTextStyles.heading2.copyWith(fontSize: 18)),
+
+            Text('Attendance History (Last 30 Days)', style: AppTextStyles.heading2(context).copyWith(fontSize: 18)),
             const SizedBox(height: 16),
-            
+
             // Attendance List
             ListView.builder(
               shrinkWrap: true,
@@ -98,14 +96,13 @@ class TeacherDetailScreen extends StatelessWidget {
                 // Mock History
                 final date = DateTime.now().subtract(Duration(days: index * 2)); // Every alternate day
                 final status = index == 2 ? 'Absent' : (index == 4 ? 'Leave' : 'Present');
-                final color = status == 'Present' ? Colors.green : (status == 'Absent' ? Colors.red : Colors.orange);
-                
+                final color = status == 'Present' ? AppColors.success : (status == 'Absent' ? AppColors.error : AppColors.warning);
+
                 return Card(
                   elevation: 0,
                   margin: const EdgeInsets.only(bottom: 8),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
-                    side: BorderSide(color: Colors.grey.shade200),
                   ),
                   child: ListTile(
                     dense: true,
