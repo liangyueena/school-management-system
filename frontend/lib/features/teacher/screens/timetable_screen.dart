@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
+import 'package:ashadeep/utils/constants.dart';
 import 'package:intl/intl.dart';
 
 class TimetableScreen extends StatefulWidget {
@@ -48,13 +48,10 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final currentTime = TimeOfDay.now();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(
           'My Timetable',
-          style: TextStyle(color: Colors.white),
         ),
-        backgroundColor: Colors.blue,
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(60),
@@ -87,7 +84,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
                     child: Text(
                       day,
                       style: TextStyle(
-                        color: isSelected ? Colors.blue : Colors.white,
+                        color: isSelected ? AppColors.primaryOf(context) : Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
@@ -103,7 +100,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
           ? Center(
               child: Text(
                 'No classes on $_selectedDay',
-                style: const TextStyle(color: Colors.grey),
+                style: TextStyle(color: AppColors.textTertiaryOf(context)),
               ),
             )
           : ListView.builder(
@@ -126,14 +123,14 @@ class _TimetableScreenState extends State<TimetableScreen> {
 
                 return Card(
                   elevation: isNow ? 8 : 2,
-                  shadowColor: isNow ? Colors.blue.withOpacity(0.4) : null,
+                  shadowColor: isNow ? AppColors.primaryOf(context).withOpacity(0.4) : null,
                   color: isNow
-                      ? Colors.blue.shade50
-                      : (isPast ? Colors.grey.shade100 : Colors.white),
+                      ? AppColors.primaryOf(context).withOpacity(0.08)
+                      : (isPast ? AppColors.surfaceAltOf(context) : Theme.of(context).colorScheme.surface),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                     side: isNow
-                        ? const BorderSide(color: Colors.blue, width: 2)
+                        ? BorderSide(color: AppColors.primaryOf(context), width: 2)
                         : BorderSide.none,
                   ),
                   margin: const EdgeInsets.only(bottom: 12),
@@ -145,14 +142,14 @@ class _TimetableScreenState extends State<TimetableScreen> {
                           _formatTime(start),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: isNow ? Colors.blue : Colors.black,
+                            color: isNow ? AppColors.primaryOf(context) : AppColors.textPrimaryOf(context),
                           ),
                         ),
                         Text(
                           _formatTime(end),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
-                            color: Colors.grey,
+                            color: AppColors.textTertiaryOf(context),
                           ),
                         ),
                       ],
@@ -161,7 +158,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
                       slot['subject'],
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: isPast ? Colors.grey : Colors.black,
+                        color: isPast ? AppColors.textTertiaryOf(context) : AppColors.textPrimaryOf(context),
                       ),
                     ),
                     subtitle: Text(
@@ -174,7 +171,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.blue,
+                              color: AppColors.primaryOf(context),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Text(
@@ -186,10 +183,10 @@ class _TimetableScreenState extends State<TimetableScreen> {
                               ),
                             ),
                           )
-                        : const Icon(
+                        : Icon(
                             Icons.arrow_forward_ios,
                             size: 16,
-                            color: Colors.grey,
+                            color: AppColors.textTertiaryOf(context),
                           ),
                   ),
                 );

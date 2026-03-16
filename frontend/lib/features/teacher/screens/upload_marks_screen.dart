@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/models/assessment.dart';
-import 'package:admin_app/core/services/assessment_service.dart';
-import 'package:admin_app/features/teacher/screens/enter_marks_screen.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/models/assessment.dart';
+import 'package:ashadeep/core/services/assessment_service.dart';
+import 'package:ashadeep/features/teacher/screens/enter_marks_screen.dart';
 import 'package:intl/intl.dart';
 
 class UploadMarksScreen extends StatefulWidget {
@@ -45,17 +45,15 @@ class _UploadMarksScreenState extends State<UploadMarksScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Assessments', style: TextStyle(color: Colors.white)),
-        backgroundColor: Colors.indigo,
+        title: const Text('Assessments'),
         elevation: 0,
       ),
       body: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             child: DropdownButtonFormField<String>(
               initialValue: _selectedClass,
               decoration: InputDecoration(
@@ -67,7 +65,7 @@ class _UploadMarksScreenState extends State<UploadMarksScreen> {
                   horizontal: 16,
                   vertical: 12,
                 ),
-                prefixIcon: const Icon(Icons.class_, color: AppColors.primary),
+                prefixIcon: Icon(Icons.class_, color: AppColors.primaryOf(context)),
               ),
               items: _teachingAssignments.keys.map((String value) {
                 return DropdownMenuItem<String>(
@@ -95,12 +93,12 @@ class _UploadMarksScreenState extends State<UploadMarksScreen> {
                   child: ListTile(
                     contentPadding: const EdgeInsets.all(16),
                     leading: CircleAvatar(
-                      backgroundColor: Colors.indigo.withOpacity(0.1),
-                      child: Icon(Icons.assignment, color: Colors.indigo),
+                      backgroundColor: AppColors.primaryOf(context).withOpacity(0.1),
+                      child: Icon(Icons.assignment, color: AppColors.primaryOf(context)),
                     ),
                     title: Text(
                       assessment.title,
-                      style: AppTextStyles.heading2.copyWith(fontSize: 16),
+                      style: AppTextStyles.heading2(context).copyWith(fontSize: 16),
                     ),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,23 +106,23 @@ class _UploadMarksScreenState extends State<UploadMarksScreen> {
                         const SizedBox(height: 4),
                         Text(
                           'Max Marks: ${assessment.maxMarks} • Date: ${DateFormat('dd MMM').format(assessment.date)}',
-                          style: AppTextStyles.body.copyWith(fontSize: 12),
+                          style: AppTextStyles.body(context).copyWith(fontSize: 12),
                         ),
                         if (assessment.isLocked)
                           Text(
                             'Status: Locked',
-                            style: AppTextStyles.body.copyWith(
-                              color: Colors.red,
+                            style: AppTextStyles.body(context).copyWith(
+                              color: AppColors.error,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                       ],
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.arrow_forward_ios,
                       size: 16,
-                      color: Colors.grey,
+                      color: AppColors.textTertiaryOf(context),
                     ),
                     onTap: () {
                       Navigator.push(
@@ -144,7 +142,7 @@ class _UploadMarksScreenState extends State<UploadMarksScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreateAssessmentDialog,
-        backgroundColor: Colors.indigo,
+        backgroundColor: AppColors.primaryOf(context),
         icon: const Icon(Icons.add),
         label: const Text('New Assessment'),
       ),

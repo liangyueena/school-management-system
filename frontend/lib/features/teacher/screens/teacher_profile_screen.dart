@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/services/teacher_service.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/services/teacher_service.dart';
 import 'package:intl/intl.dart';
 
 class TeacherProfileScreen extends StatefulWidget {
@@ -46,10 +46,8 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
     final history = _attendanceHistory[monthKey] ?? [];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('My Profile', style: TextStyle(color: Colors.white)),
-        backgroundColor: Colors.purple,
+        title: const Text('My Profile'),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -57,36 +55,36 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
         child: Column(
           children: [
             const SizedBox(height: 20),
-            const CircleAvatar(
+            CircleAvatar(
               radius: 60,
-              backgroundColor: Colors.purple,
-              child: Icon(Icons.person, size: 60, color: Colors.white),
+              backgroundColor: AppColors.primaryOf(context),
+              child: const Icon(Icons.person, size: 60, color: Colors.white),
             ),
             const SizedBox(height: 16),
-            Text('Mr. Amit Verma', style: AppTextStyles.heading1),
-            Text('ID: T001 • Mathematics Dept.', style: AppTextStyles.body),
+            Text('Mr. Amit Verma', style: AppTextStyles.heading1(context)),
+            Text('ID: T001 • Mathematics Dept.', style: AppTextStyles.body(context)),
             const SizedBox(height: 32),
-            _buildProfileItem(Icons.email, 'Email', 'amit.verma@school.edu'),
-            _buildProfileItem(Icons.phone, 'Phone', '+91 98765 43210'),
-            _buildProfileItem(Icons.school, 'Qualification', 'M.Sc. Mathematics, B.Ed'),
-            _buildProfileItem(Icons.calendar_today, 'Joining Date', '15 June 2018'),
-            _buildProfileItem(Icons.home, 'Address', '123, Teachers Colony, City'),
+            _buildProfileItem(context, Icons.email, 'Email', 'amit.verma@school.edu'),
+            _buildProfileItem(context, Icons.phone, 'Phone', '+91 98765 43210'),
+            _buildProfileItem(context, Icons.school, 'Qualification', 'M.Sc. Mathematics, B.Ed'),
+            _buildProfileItem(context, Icons.calendar_today, 'Joining Date', '15 June 2018'),
+            _buildProfileItem(context, Icons.home, 'Address', '123, Teachers Colony, City'),
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.calendar_month, color: Colors.purple),
+                    Icon(Icons.calendar_month, color: AppColors.primaryOf(context)),
                     const SizedBox(width: 8),
-                    Text('Attendance History', style: AppTextStyles.heading2.copyWith(fontSize: 18)),
+                    Text('Attendance History', style: AppTextStyles.heading2(context).copyWith(fontSize: 18)),
                   ],
                 ),
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.grey.shade300),
+                    border: Border.all(color: AppColors.borderOf(context)),
                   ),
                   child: Row(
                     children: [
@@ -108,14 +106,14 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: AppColors.borderOf(context)),
               ),
-              child: history.isEmpty 
-                  ? const Padding(
-                      padding: EdgeInsets.all(16.0),
-                      child: Text('No attendance records found for this month.', style: TextStyle(color: Colors.grey)),
+              child: history.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Text('No attendance records found for this month.', style: TextStyle(color: AppColors.textTertiaryOf(context))),
                     )
                   : Column(
                       children: [
@@ -147,10 +145,10 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
                    Navigator.of(context).pushReplacementNamed('/');
                 },
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Colors.red),
+                  side: const BorderSide(color: AppColors.error),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('Logout', style: TextStyle(color: Colors.red, fontSize: 16)),
+                child: const Text('Logout', style: TextStyle(color: AppColors.error, fontSize: 16)),
               ),
             ),
           ],
@@ -170,25 +168,25 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: isAbsent ? Colors.red.withOpacity(0.1) : Colors.green.withOpacity(0.1),
+              color: isAbsent ? AppColors.error.withOpacity(0.1) : AppColors.success.withOpacity(0.1),
               borderRadius: BorderRadius.circular(4),
             ),
-            child: Text(status, style: TextStyle(color: isAbsent ? Colors.red : Colors.green, fontWeight: FontWeight.bold, fontSize: 12)),
+            child: Text(status, style: TextStyle(color: isAbsent ? AppColors.error : AppColors.success, fontWeight: FontWeight.bold, fontSize: 12)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildProfileItem(IconData icon, String label, String value) {
+  Widget _buildProfileItem(BuildContext context, IconData icon, String label, String value) {
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: Colors.grey.shade200)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: AppColors.borderOf(context))),
       child: ListTile(
-        leading: Icon(icon, color: Colors.purple),
-        title: Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-        subtitle: Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black)),
+        leading: Icon(icon, color: AppColors.primaryOf(context)),
+        title: Text(label, style: TextStyle(fontSize: 12, color: AppColors.textTertiaryOf(context))),
+        subtitle: Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimaryOf(context))),
       ),
     );
   }

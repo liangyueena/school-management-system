@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/models/student.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/models/student.dart';
 import 'package:intl/intl.dart';
-import 'package:admin_app/core/services/student_service.dart';
-import 'package:admin_app/core/services/attendance_service.dart';
+import 'package:ashadeep/core/services/student_service.dart';
+import 'package:ashadeep/core/services/attendance_service.dart';
 
 class StudentAttendanceScreen extends StatefulWidget {
   const StudentAttendanceScreen({super.key});
@@ -45,25 +45,22 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
     String today = DateFormat('dd MMM yyyy').format(DateTime.now());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'Class 10-A Attendance',
-              style: TextStyle(color: Colors.white, fontSize: 18),
+              style: TextStyle(fontSize: 18),
             ),
             Text(
               today,
-              style: TextStyle(
-                color: Colors.white.withOpacity(0.8),
+              style: const TextStyle(
                 fontSize: 12,
               ),
             ),
           ],
         ),
-        backgroundColor: AppColors.primary,
         elevation: 0,
       ),
       body: Column(
@@ -80,19 +77,19 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
                 return ListTile(
                   leading: CircleAvatar(
                     backgroundColor: isPresent
-                        ? Colors.green.withOpacity(0.1)
-                        : Colors.red.withOpacity(0.1),
+                        ? AppColors.success.withOpacity(0.1)
+                        : AppColors.error.withOpacity(0.1),
                     child: Text(
                       student.admissionNumber,
                       style: TextStyle(
-                        color: isPresent ? Colors.green : Colors.red,
+                        color: isPresent ? AppColors.success : AppColors.error,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                   title: Text(
                     student.admissionNumber,
-                    style: AppTextStyles.body.copyWith(
+                    style: AppTextStyles.body(context).copyWith(
                       color: AppColors.secondary,
                     ),
                   ),
@@ -102,8 +99,8 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
                       Container(
                         decoration: BoxDecoration(
                           color: isPresent
-                              ? Colors.green
-                              : Colors.grey.shade200,
+                              ? AppColors.success
+                              : AppColors.surfaceAltOf(context),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: TextButton(
@@ -115,7 +112,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
                           child: Text(
                             'P',
                             style: TextStyle(
-                              color: isPresent ? Colors.white : Colors.black,
+                              color: isPresent ? Colors.white : AppColors.textPrimaryOf(context),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -124,7 +121,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
                       const SizedBox(width: 8),
                       Container(
                         decoration: BoxDecoration(
-                          color: !isPresent ? Colors.red : Colors.grey.shade200,
+                          color: !isPresent ? AppColors.error : AppColors.surfaceAltOf(context),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: TextButton(
@@ -136,7 +133,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
                           child: Text(
                             'A',
                             style: TextStyle(
-                              color: !isPresent ? Colors.white : Colors.black,
+                              color: !isPresent ? Colors.white : AppColors.textPrimaryOf(context),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -150,13 +147,13 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
           ),
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             child: SizedBox(
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.primaryOf(context),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -181,7 +178,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
                         content: Text(
                           'Attendance Submitted. $absentCount Absent SMS sent.',
                         ),
-                        backgroundColor: Colors.green,
+                        backgroundColor: AppColors.success,
                       ),
                     );
                     Navigator.pop(context);
@@ -189,7 +186,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('Failed to submit attendance to server.'),
-                        backgroundColor: Colors.red,
+                        backgroundColor: AppColors.error,
                       ),
                     );
                   }

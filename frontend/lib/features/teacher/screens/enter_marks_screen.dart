@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/models/assessment.dart';
-import 'package:admin_app/models/student.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/models/assessment.dart';
+import 'package:ashadeep/models/student.dart';
 
-import 'package:admin_app/core/services/student_service.dart';
-import 'package:admin_app/core/services/marks_service.dart';
+import 'package:ashadeep/core/services/student_service.dart';
+import 'package:ashadeep/core/services/marks_service.dart';
 
 class EnterMarksScreen extends StatefulWidget {
   final Assessment assessment;
@@ -50,20 +50,17 @@ class _EnterMarksScreenState extends State<EnterMarksScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(
           '${widget.assessment.title} Marks',
-          style: const TextStyle(color: Colors.white),
         ),
-        backgroundColor: Colors.indigo,
         elevation: 0,
       ),
       body: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -73,8 +70,8 @@ class _EnterMarksScreenState extends State<EnterMarksScreen> {
                 ),
                 Text(
                   'Max Marks: ${widget.assessment.maxMarks}',
-                  style: AppTextStyles.heading2.copyWith(
-                    color: Colors.blue,
+                  style: AppTextStyles.heading2(context).copyWith(
+                    color: AppColors.primaryOf(context),
                     fontSize: 16,
                   ),
                 ),
@@ -98,11 +95,11 @@ class _EnterMarksScreenState extends State<EnterMarksScreen> {
                     child: Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: Colors.indigo.withOpacity(0.1),
+                          backgroundColor: AppColors.primaryOf(context).withOpacity(0.1),
                           child: Text(
                             student.admissionNumber,
-                            style: const TextStyle(
-                              color: Colors.indigo,
+                            style: TextStyle(
+                              color: AppColors.primaryOf(context),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -111,7 +108,7 @@ class _EnterMarksScreenState extends State<EnterMarksScreen> {
                         Expanded(
                           child: Text(
                             student.admissionNumber,
-                            style: AppTextStyles.body.copyWith(
+                            style: AppTextStyles.body(context).copyWith(
                               color: AppColors.secondary,
                             ),
                           ),
@@ -160,7 +157,7 @@ class _EnterMarksScreenState extends State<EnterMarksScreen> {
               height: 50,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigo,
+                  backgroundColor: AppColors.primaryOf(context),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -208,7 +205,7 @@ class _EnterMarksScreenState extends State<EnterMarksScreen> {
                                       content: Text(
                                         'Marks Saved Successfully!',
                                       ),
-                                      backgroundColor: Colors.green,
+                                      backgroundColor: AppColors.success,
                                     ),
                                   );
                                   Navigator.pop(context);
@@ -216,7 +213,7 @@ class _EnterMarksScreenState extends State<EnterMarksScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text('Failed to save marks.'),
-                                      backgroundColor: Colors.red,
+                                      backgroundColor: AppColors.error,
                                     ),
                                   );
                                 }
@@ -227,7 +224,7 @@ class _EnterMarksScreenState extends State<EnterMarksScreen> {
                               content: Text(
                                 'Please check marks. Cannot exceed Max Marks.',
                               ),
-                              backgroundColor: Colors.red,
+                              backgroundColor: AppColors.error,
                             ),
                           );
                         }

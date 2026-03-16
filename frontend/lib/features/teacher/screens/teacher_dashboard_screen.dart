@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/widgets/fade_in_list_item.dart';
-import 'package:admin_app/features/teacher/screens/student_attendance_screen.dart';
-import 'package:admin_app/features/teacher/screens/upload_marks_screen.dart';
-import 'package:admin_app/features/teacher/screens/timetable_screen.dart';
-import 'package:admin_app/screens/profile_screen.dart'; // Import ProfileScreen
-import 'package:admin_app/screens/login_screen.dart';
-import 'package:admin_app/core/services/school_class_service.dart';
-import 'package:admin_app/models/school_class.dart';
-import 'package:admin_app/core/services/auth_service.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/widgets/fade_in_list_item.dart';
+import 'package:ashadeep/features/teacher/screens/student_attendance_screen.dart';
+import 'package:ashadeep/features/teacher/screens/upload_marks_screen.dart';
+import 'package:ashadeep/features/teacher/screens/timetable_screen.dart';
+import 'package:ashadeep/screens/profile_screen.dart'; // Import ProfileScreen
+import 'package:ashadeep/screens/login_screen.dart';
+import 'package:ashadeep/core/services/school_class_service.dart';
+import 'package:ashadeep/models/school_class.dart';
+import 'package:ashadeep/core/services/auth_service.dart';
 
 class TeacherDashboardScreen extends StatefulWidget {
   final String teacherId;
@@ -53,6 +53,11 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final gradientColors = isDark
+        ? [const Color(0xFF5C6BC0), const Color(0xFF3949AB)]
+        : [const Color(0xFF1A237E), const Color(0xFF0D1454)];
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, dynamic result) {
@@ -81,13 +86,8 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: const Text(
-            'Teacher Dashboard',
-            style: TextStyle(color: Colors.white),
-          ),
-          backgroundColor: AppColors.primary,
+          title: const Text('Teacher Dashboard'),
           elevation: 0,
           actions: [
             IconButton(
@@ -114,14 +114,14 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Colors.blue.shade800, Colors.blue.shade500],
+                      colors: gradientColors,
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.blue.withOpacity(0.3),
+                        color: AppColors.primaryOf(context).withOpacity(0.3),
                         blurRadius: 10,
                         offset: const Offset(0, 5),
                       ),
@@ -191,7 +191,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                           children: [
                             const Icon(
                               Icons.star,
-                              color: Colors.amber,
+                              color: AppColors.warning,
                               size: 20,
                             ),
                             const SizedBox(width: 8),
@@ -262,7 +262,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
               const SizedBox(height: 24),
               FadeInListItem(
                 index: 1,
-                child: Text('Quick Actions', style: AppTextStyles.heading2),
+                child: Text('Quick Actions', style: AppTextStyles.heading2(context)),
               ),
               const SizedBox(height: 16),
               GridView.count(
@@ -279,7 +279,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                       context,
                       'Attendance',
                       Icons.how_to_reg,
-                      Colors.blue,
+                      AppColors.primaryOf(context),
                       () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -296,7 +296,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                       context,
                       'Upload Marks',
                       Icons.grade,
-                      Colors.green,
+                      AppColors.success,
                       () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -312,7 +312,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                       context,
                       'View Timetable',
                       Icons.schedule,
-                      Colors.blue,
+                      AppColors.primaryOf(context),
                       () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -330,7 +330,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                       context,
                       'My Profile',
                       Icons.person,
-                      Colors.purple,
+                      AppColors.primaryOf(context),
                       () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -357,7 +357,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     VoidCallback onTap,
   ) {
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(16),
       elevation: 2,
       child: InkWell(
@@ -372,7 +372,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
               child: Icon(icon, color: color, size: 30),
             ),
             const SizedBox(height: 12),
-            Text(title, style: AppTextStyles.heading2.copyWith(fontSize: 16)),
+            Text(title, style: AppTextStyles.heading2(context).copyWith(fontSize: 16)),
           ],
         ),
       ),
