@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
+import 'package:ashadeep/utils/constants.dart';
 
 class StudentPerformanceScreen extends StatefulWidget {
   const StudentPerformanceScreen({super.key});
@@ -10,7 +10,7 @@ class StudentPerformanceScreen extends StatefulWidget {
 
 class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
   String _selectedClass = '10-A';
-  
+
   // Mock Data for Different Classes
   final Map<String, Map<String, dynamic>> _classData = {
     '10-A': {
@@ -50,10 +50,9 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
     final leaderboard = data['leaderboard'] as List<Map<String, dynamic>>;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        title: const Text('Performance Analytics', style: TextStyle(color: Colors.white)),
-        backgroundColor: Colors.indigo,
+        title: const Text('Performance Analytics'),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -65,16 +64,15 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4)],
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: _selectedClass,
                   isExpanded: true,
-                  icon: const Icon(Icons.arrow_drop_down, color: Colors.indigo),
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
+                  icon: Icon(Icons.arrow_drop_down, color: AppColors.primaryOf(context)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimaryOf(context)),
                   items: _classData.keys.map((String value) {
                     return DropdownMenuItem<String>(
                       value: value,
@@ -90,42 +88,46 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            
+
             // Charts
             _buildPerformanceCard(
+              context: context,
               title: 'Subject-wise Performance',
               child: Column(
                 children: subjects.entries.map((entry) {
                   return _buildBarChart(
-                    label: entry.key, 
-                    value: entry.value, 
+                    context: context,
+                    label: entry.key,
+                    value: entry.value,
                     color: _getColorForSubject(entry.key)
                   );
                 }).toList(),
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Stats
             _buildPerformanceCard(
+              context: context,
               title: 'Recent Exam: Mid-Term 2025',
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _buildCircleStat('Toppers', stats['toppers']!, Colors.amber),
-                  _buildCircleStat('Average', stats['average']!, Colors.blue),
-                  _buildCircleStat('Failed', stats['failed']!, Colors.red),
+                  _buildCircleStat('Toppers', stats['toppers']!, AppColors.warning),
+                  _buildCircleStat('Average', stats['average']!, AppColors.primaryOf(context)),
+                  _buildCircleStat('Failed', stats['failed']!, AppColors.error),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            
+
             // Leaderboard
-            Text('Student Leaderboard', style: AppTextStyles.heading2),
+            Text('Student Leaderboard', style: AppTextStyles.heading2(context)),
             const SizedBox(height: 12),
             ...leaderboard.map((student) => _buildStudentRankItem(
-              student['rank'], 
-              student['name'], 
+              context,
+              student['rank'],
+              student['name'],
               student['score']
             )),
           ],
@@ -136,22 +138,21 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
 
   Color _getColorForSubject(String subject) {
     switch (subject) {
-      case 'Mathematics': return Colors.blue;
-      case 'Science': return Colors.green;
-      case 'English': return Colors.orange;
-      case 'History': return Colors.purple;
-      default: return Colors.grey;
+      case 'Mathematics': return AppColors.primary;
+      case 'Science': return AppColors.success;
+      case 'English': return AppColors.warning;
+      case 'History': return AppColors.secondary;
+      default: return AppColors.lightTextTertiary;
     }
   }
 
-  Widget _buildPerformanceCard({required String title, required Widget child}) {
+  Widget _buildPerformanceCard({required BuildContext context, required String title, required Widget child}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,7 +165,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
     );
   }
 
-  Widget _buildBarChart({required String label, required double value, required Color color}) {
+  Widget _buildBarChart({required BuildContext context, required String label, required double value, required Color color}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Row(
@@ -173,7 +174,7 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
           Expanded(
             child: Stack(
               children: [
-                Container(height: 10, decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(5))),
+                Container(height: 10, decoration: BoxDecoration(color: AppColors.surfaceAltOf(context), borderRadius: BorderRadius.circular(5))),
                 FractionallySizedBox(
                   widthFactor: value,
                   child: Container(height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(5))),
@@ -197,19 +198,19 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
           child: Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
         ),
         const SizedBox(height: 8),
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        Text(label, style: TextStyle(fontSize: 12, color: AppColors.textTertiaryOf(context))),
       ],
     );
   }
 
-  Widget _buildStudentRankItem(int rank, String name, String score) {
+  Widget _buildStudentRankItem(BuildContext context, int rank, String name, String score) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppColors.borderOf(context)),
       ),
       child: Row(
         children: [
@@ -218,16 +219,16 @@ class _StudentPerformanceScreenState extends State<StudentPerformanceScreen> {
             height: 30,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: rank == 1 ? Colors.amber : (rank == 2 ? Colors.grey : Colors.brown.shade300),
+              color: rank == 1 ? AppColors.warning : (rank == 2 ? AppColors.lightSilver : AppColors.secondary),
               shape: BoxShape.circle,
             ),
             child: Text('#$rank', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(width: 16),
-          const CircleAvatar(backgroundColor: Colors.blueAccent, radius: 20, child: Icon(Icons.person, color: Colors.white)),
+          CircleAvatar(backgroundColor: AppColors.primaryOf(context), radius: 20, child: const Icon(Icons.person, color: Colors.white)),
           const SizedBox(width: 12),
           Expanded(child: Text(name, style: const TextStyle(fontWeight: FontWeight.bold))),
-          Text(score, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green, fontSize: 16)),
+          Text(score, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.success, fontSize: 16)),
         ],
       ),
     );

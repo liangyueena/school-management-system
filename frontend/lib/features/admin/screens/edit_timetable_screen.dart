@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/models/school_class.dart';
-import 'package:admin_app/core/services/school_class_service.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/models/school_class.dart';
+import 'package:ashadeep/core/services/school_class_service.dart';
 
 class EditTimetableScreen extends StatefulWidget {
   const EditTimetableScreen({super.key});
@@ -108,13 +108,9 @@ class _EditTimetableScreenState extends State<EditTimetableScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        title: const Text(
-          'Manage Timetable',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: AppColors.primary,
+        title: const Text('Manage Timetable'),
         elevation: 0,
       ),
       body: Column(
@@ -122,7 +118,7 @@ class _EditTimetableScreenState extends State<EditTimetableScreen> {
           // Filters Section
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             child: Column(
               children: [
                 DropdownButtonFormField<SchoolClass>(
@@ -168,9 +164,9 @@ class _EditTimetableScreenState extends State<EditTimetableScreen> {
                             });
                           }
                         },
-                        selectedColor: AppColors.primary,
+                        selectedColor: AppColors.primaryOf(context),
                         labelStyle: TextStyle(
-                          color: isSelected ? Colors.white : Colors.black,
+                          color: isSelected ? Colors.white : AppColors.textPrimaryOf(context),
                         ),
                       );
                     },
@@ -190,18 +186,19 @@ class _EditTimetableScreenState extends State<EditTimetableScreen> {
               itemBuilder: (context, index) {
                 final subject = _currentTimetable[index];
                 return Card(
+                  elevation: 0,
                   margin: const EdgeInsets.only(bottom: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: AppColors.secondary.withOpacity(0.1),
+                      backgroundColor: AppColors.secondaryOf(context).withOpacity(0.1),
                       child: Text(
                         '${index + 1}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.secondary,
+                          color: AppColors.secondaryOf(context),
                         ),
                       ),
                     ),
@@ -213,12 +210,12 @@ class _EditTimetableScreenState extends State<EditTimetableScreen> {
                       subject,
                       style: TextStyle(
                         color: subject == 'Free Period'
-                            ? Colors.grey
-                            : AppColors.primary,
+                            ? AppColors.textTertiaryOf(context)
+                            : AppColors.primaryOf(context),
                         fontSize: 16,
                       ),
                     ),
-                    trailing: const Icon(Icons.edit, color: Colors.grey),
+                    trailing: Icon(Icons.edit, color: AppColors.textTertiaryOf(context)),
                     onTap: () => _showSubjectPicker(index),
                   ),
                 );
@@ -229,7 +226,7 @@ class _EditTimetableScreenState extends State<EditTimetableScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _saveTimetable,
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryOf(context),
         icon: const Icon(Icons.save, color: Colors.white),
         label: const Text(
           'Save Timetable',

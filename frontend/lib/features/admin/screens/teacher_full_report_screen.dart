@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
+import 'package:ashadeep/utils/constants.dart';
 
 class TeacherFullReportScreen extends StatelessWidget {
   final String teacherId;
@@ -14,13 +14,9 @@ class TeacherFullReportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        title: Text(
-          'Report: $name',
-          style: const TextStyle(color: Colors.white),
-        ),
-        backgroundColor: AppColors.primary,
+        title: Text('Report: $name'),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -28,8 +24,8 @@ class TeacherFullReportScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSectionHeader('Professional Profile'),
-            _buildInfoCard([
+            _buildSectionHeader(context, 'Professional Profile'),
+            _buildInfoCard(context, [
               {'label': 'Designation', 'value': 'Senior Mathematics Teacher'},
               {'label': 'Joining Date', 'value': '12 Aug 2020 (5 Years)'},
               {'label': 'Qualification', 'value': 'M.Sc Mathematics, B.Ed'},
@@ -37,17 +33,17 @@ class TeacherFullReportScreen extends StatelessWidget {
             ]),
             const SizedBox(height: 24),
 
-            _buildSectionHeader('Attendance Summary (2025)'),
+            _buildSectionHeader(context, 'Attendance Summary (2025)'),
             Row(
               children: [
                 Expanded(
-                  child: _buildStatCard('Total Working', '120', Colors.blue),
+                  child: _buildStatCard('Total Working', '120', AppColors.primaryOf(context)),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: _buildStatCard('Present', '110', Colors.green)),
+                Expanded(child: _buildStatCard('Present', '110', AppColors.success)),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _buildStatCard('Leaves Taken', '10', Colors.orange),
+                  child: _buildStatCard('Leaves Taken', '10', AppColors.warning),
                 ),
               ],
             ),
@@ -57,13 +53,13 @@ class TeacherFullReportScreen extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            _buildLeaveHistoryItem('10 Feb 2025', 'Sick Leave', 'Approved'),
-            _buildLeaveHistoryItem('05 Jan 2025', 'Casual Leave', 'Approved'),
-            _buildLeaveHistoryItem('20 Dec 2024', 'Emergency', 'Approved'),
+            _buildLeaveHistoryItem(context, '10 Feb 2025', 'Sick Leave', 'Approved'),
+            _buildLeaveHistoryItem(context, '05 Jan 2025', 'Casual Leave', 'Approved'),
+            _buildLeaveHistoryItem(context, '20 Dec 2024', 'Emergency', 'Approved'),
 
             const SizedBox(height: 24),
-            _buildSectionHeader('Performance & Credentials'),
-            _buildInfoCard([
+            _buildSectionHeader(context, 'Performance & Credentials'),
+            _buildInfoCard(context, [
               {
                 'label': 'Subject Average',
                 'value': 'Mathematics: 88% (Class 10)',
@@ -77,26 +73,19 @@ class TeacherFullReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
-      child: Text(title, style: AppTextStyles.heading2),
+      child: Text(title, style: AppTextStyles.heading2(context)),
     );
   }
 
-  Widget _buildInfoCard(List<Map<String, String>> data) {
+  Widget _buildInfoCard(BuildContext context, List<Map<String, String>> data) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         children: data.map((item) {
@@ -107,7 +96,7 @@ class TeacherFullReportScreen extends StatelessWidget {
               children: [
                 Text(
                   item['label']!,
-                  style: const TextStyle(color: Colors.grey),
+                  style: TextStyle(color: AppColors.textSecondaryOf(context)),
                 ),
                 Text(
                   item['value']!,
@@ -150,14 +139,14 @@ class TeacherFullReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLeaveHistoryItem(String date, String type, String status) {
+  Widget _buildLeaveHistoryItem(BuildContext context, String date, String type, String status) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppColors.borderOf(context)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -168,20 +157,20 @@ class TeacherFullReportScreen extends StatelessWidget {
               Text(date, style: const TextStyle(fontWeight: FontWeight.bold)),
               Text(
                 type,
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondaryOf(context)),
               ),
             ],
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.1),
+              color: AppColors.success.withOpacity(0.1),
               borderRadius: BorderRadius.circular(4),
             ),
-            child: Text(
-              status,
-              style: const TextStyle(
-                color: Colors.green,
+            child: const Text(
+              'Approved',
+              style: TextStyle(
+                color: AppColors.success,
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
               ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/services/auth_service.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/services/auth_service.dart';
 
 class BulkImportScreen extends StatefulWidget {
   const BulkImportScreen({super.key});
@@ -45,7 +45,7 @@ class _BulkImportScreenState extends State<BulkImportScreen> {
 
         if (response.statusCode == 200) {
           setState(() {
-            _statusMessage = "Success! Data imported perfectly.";
+            _statusMessage = response.body;
           });
         } else {
           setState(() {
@@ -71,24 +71,19 @@ class _BulkImportScreenState extends State<BulkImportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Bulk Data Import',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: AppColors.primary,
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text('Bulk Data Import'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.table_view, size: 80, color: AppColors.primary),
+            Icon(Icons.table_view, size: 80, color: AppColors.primaryOf(context)),
             const SizedBox(height: 24),
             Text(
               'Upload the Student details Excel file to seed the database records.',
               textAlign: TextAlign.center,
-              style: AppTextStyles.body.copyWith(fontSize: 16),
+              style: AppTextStyles.body(context).copyWith(fontSize: 16),
             ),
             const SizedBox(height: 40),
             if (_isLoading)
@@ -99,7 +94,7 @@ class _BulkImportScreenState extends State<BulkImportScreen> {
                 icon: const Icon(Icons.upload_file),
                 label: const Text('Select Excel File (.xlsx)'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.primaryOf(context),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   textStyle: const TextStyle(
@@ -113,22 +108,22 @@ class _BulkImportScreenState extends State<BulkImportScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: _statusMessage!.startsWith("Success")
-                      ? Colors.green.shade50
-                      : Colors.red.shade50,
+                  color: _statusMessage!.contains("Success")
+                      ? AppColors.success.withOpacity(0.1)
+                      : AppColors.error.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: _statusMessage!.startsWith("Success")
-                        ? Colors.green
-                        : Colors.red,
+                    color: _statusMessage!.contains("Success")
+                        ? AppColors.success
+                        : AppColors.error,
                   ),
                 ),
                 child: Text(
                   _statusMessage!,
                   style: TextStyle(
-                    color: _statusMessage!.startsWith("Success")
-                        ? Colors.green.shade900
-                        : Colors.red.shade900,
+                    color: _statusMessage!.contains("Success")
+                        ? AppColors.success
+                        : AppColors.error,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

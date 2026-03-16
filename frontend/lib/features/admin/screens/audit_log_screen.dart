@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
+import 'package:ashadeep/utils/constants.dart';
 import 'package:intl/intl.dart';
-import 'package:admin_app/features/admin/screens/teacher_attendance_screen.dart';
-import 'package:admin_app/features/admin/screens/student_list_screen.dart';
+import 'package:ashadeep/features/admin/screens/teacher_attendance_screen.dart';
+import 'package:ashadeep/features/admin/screens/student_list_screen.dart';
 
 class AuditLogScreen extends StatelessWidget {
   const AuditLogScreen({super.key});
@@ -13,13 +13,9 @@ class AuditLogScreen extends StatelessWidget {
     final List<Map<String, String>> logs = [];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        title: const Text(
-          'Admin Audit Logs',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: AppColors.primary,
+        title: const Text('Admin Audit Logs'),
         elevation: 0,
       ),
       body: ListView.builder(
@@ -31,7 +27,7 @@ class AuditLogScreen extends StatelessWidget {
           final isSystem = log['admin'] == 'SYSTEM';
 
           return Card(
-            elevation: 2,
+            elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -56,33 +52,33 @@ class AuditLogScreen extends StatelessWidget {
               },
               leading: CircleAvatar(
                 backgroundColor: isSystem
-                    ? Colors.orange.withOpacity(0.1)
-                    : Colors.blue.withOpacity(0.1),
+                    ? AppColors.warning.withOpacity(0.1)
+                    : AppColors.primaryOf(context).withOpacity(0.1),
                 child: Icon(
                   isSystem ? Icons.settings : Icons.security,
-                  color: isSystem ? Colors.orange : Colors.blue,
+                  color: isSystem ? AppColors.warning : AppColors.primaryOf(context),
                 ),
               ),
               title: Text(
                 log['action']!,
-                style: AppTextStyles.heading2.copyWith(fontSize: 16),
+                style: AppTextStyles.heading2(context).copyWith(fontSize: 16),
               ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 4),
-                  Text(log['details']!, style: AppTextStyles.body),
+                  Text(log['details']!, style: AppTextStyles.body(context)),
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.person, size: 12, color: Colors.grey),
+                      Icon(Icons.person, size: 12, color: AppColors.textTertiaryOf(context)),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           '${log['admin']} • ${DateFormat('hh:mm a, dd MMM').format(date)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: AppColors.textTertiaryOf(context),
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -96,7 +92,7 @@ class AuditLogScreen extends StatelessWidget {
                   log['type']!,
                   style: const TextStyle(fontSize: 10, color: Colors.white),
                 ),
-                backgroundColor: isSystem ? Colors.orange : Colors.blue,
+                backgroundColor: isSystem ? AppColors.warning : AppColors.primaryOf(context),
                 padding: EdgeInsets.zero,
               ),
             ),

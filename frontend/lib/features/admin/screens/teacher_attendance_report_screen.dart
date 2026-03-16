@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/features/admin/screens/teacher_detail_screen.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/features/admin/screens/teacher_detail_screen.dart';
 
 class TeacherAttendanceReportScreen extends StatelessWidget {
   const TeacherAttendanceReportScreen({super.key});
@@ -11,13 +11,9 @@ class TeacherAttendanceReportScreen extends StatelessWidget {
     final List<Map<String, dynamic>> teacherStats = [];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        title: const Text(
-          'Teacher Attendance Records',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: Colors.orange,
+        title: const Text('Teacher Attendance Records'),
         elevation: 0,
       ),
       body: ListView.builder(
@@ -29,11 +25,11 @@ class TeacherAttendanceReportScreen extends StatelessWidget {
             stat['rating'].toString().replaceAll('%', ''),
           );
           Color statusColor = rating > 90
-              ? Colors.green
-              : (rating > 75 ? Colors.orange : Colors.red);
+              ? AppColors.success
+              : (rating > 75 ? AppColors.warning : AppColors.error);
 
           return Card(
-            elevation: 2,
+            elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -64,20 +60,20 @@ class TeacherAttendanceReportScreen extends StatelessWidget {
               ),
               title: Text(
                 stat['name'],
-                style: AppTextStyles.heading2.copyWith(fontSize: 16),
+                style: AppTextStyles.heading2(context).copyWith(fontSize: 16),
               ),
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 8.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildStatPill('Present: ${stat['present']}', Colors.green),
-                    _buildStatPill('Absent: ${stat['absent']}', Colors.red),
-                    _buildStatPill('Leaves: ${stat['leaves']}', Colors.blue),
+                    _buildStatPill('Present: ${stat['present']}', AppColors.success),
+                    _buildStatPill('Absent: ${stat['absent']}', AppColors.error),
+                    _buildStatPill('Leaves: ${stat['leaves']}', AppColors.primaryOf(context)),
                   ],
                 ),
               ),
-              trailing: const Icon(Icons.bar_chart, color: Colors.grey),
+              trailing: Icon(Icons.bar_chart, color: AppColors.textTertiaryOf(context)),
             ),
           );
         },

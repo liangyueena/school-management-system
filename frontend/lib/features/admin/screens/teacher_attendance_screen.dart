@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
+import 'package:ashadeep/utils/constants.dart';
 import 'package:intl/intl.dart';
-import 'package:admin_app/core/services/teacher_service.dart';
+import 'package:ashadeep/core/services/teacher_service.dart';
 
 class TeacherAttendanceScreen extends StatefulWidget {
   const TeacherAttendanceScreen({super.key});
@@ -23,13 +23,9 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        title: const Text(
-          'Mark Teacher Attendance',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: AppColors.primary,
+        title: const Text('Mark Teacher Attendance'),
         elevation: 0,
         actions: [
           TextButton.icon(
@@ -37,7 +33,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Attendance Saved Successfully!'),
-                  backgroundColor: Colors.green,
+                  backgroundColor: AppColors.success,
                 ),
               );
               Navigator.pop(context);
@@ -57,17 +53,17 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'Date: ${DateFormat('dd MMM yyyy').format(DateTime.now())}',
-                  style: AppTextStyles.heading2.copyWith(fontSize: 16),
+                  style: AppTextStyles.heading2(context).copyWith(fontSize: 16),
                 ),
                 Chip(
                   label: Text('Total: ${_teachers.length}'),
-                  backgroundColor: Colors.blueAccent,
+                  backgroundColor: AppColors.primaryOf(context),
                   labelStyle: const TextStyle(color: Colors.white),
                 ),
               ],
@@ -80,6 +76,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
               itemBuilder: (context, index) {
                 final teacher = _teachers[index];
                 return Card(
+                  elevation: 0,
                   margin: const EdgeInsets.only(bottom: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -90,12 +87,12 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                     ), // Reduced padding for compact look
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: AppColors.primary.withOpacity(0.1),
+                        backgroundColor: AppColors.primaryOf(context).withOpacity(0.1),
                         child: Text(
                           teacher['name'][0],
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            color: AppColors.primaryOf(context),
                           ),
                         ),
                       ),
@@ -107,9 +104,9 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _buildStatusButton(teacher, 'Present', Colors.green),
+                          _buildStatusButton(teacher, 'Present', AppColors.success),
                           const SizedBox(width: 8),
-                          _buildStatusButton(teacher, 'Absent', Colors.red),
+                          _buildStatusButton(teacher, 'Absent', AppColors.error),
                         ],
                       ),
                     ),
@@ -142,12 +139,12 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         decoration: BoxDecoration(
           color: isSelected ? color : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isSelected ? color : Colors.grey.shade300),
+          border: Border.all(color: isSelected ? color : AppColors.borderOf(context)),
         ),
         child: Text(
           status,
           style: TextStyle(
-            color: isSelected ? Colors.white : Colors.grey,
+            color: isSelected ? Colors.white : AppColors.textSecondaryOf(context),
             fontWeight: FontWeight.bold,
             fontSize: 12,
           ),

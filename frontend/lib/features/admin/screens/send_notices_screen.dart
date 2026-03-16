@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
+import 'package:ashadeep/utils/constants.dart';
 
 class SendNoticesScreen extends StatefulWidget {
   const SendNoticesScreen({super.key});
@@ -23,13 +23,9 @@ class _SendNoticesScreenState extends State<SendNoticesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        title: const Text(
-          'Send Notices',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: Colors.orange, // Orange for Notice/Alert
+        title: const Text('Send Notices'),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -37,20 +33,13 @@ class _SendNoticesScreenState extends State<SendNoticesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Compose New Notice', style: AppTextStyles.heading2),
+            Text('Compose New Notice', style: AppTextStyles.heading2(context)),
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,7 +109,7 @@ class _SendNoticesScreenState extends State<SendNoticesScreen> {
                     height: 50,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
+                        backgroundColor: AppColors.warning,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -133,7 +122,7 @@ class _SendNoticesScreenState extends State<SendNoticesScreen> {
                               content: Text(
                                 'Notice sent to $_selectedAudience! (SMS Simulated)',
                               ),
-                              backgroundColor: Colors.green,
+                              backgroundColor: AppColors.success,
                             ),
                           );
                           Navigator.pop(context);
@@ -141,7 +130,7 @@ class _SendNoticesScreenState extends State<SendNoticesScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('Please fill all fields'),
-                              backgroundColor: Colors.red,
+                              backgroundColor: AppColors.error,
                             ),
                           );
                         }
