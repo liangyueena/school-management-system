@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/models/student.dart';
-import 'package:admin_app/models/school_class.dart';
-import 'package:admin_app/core/services/student_service.dart';
-import 'package:admin_app/core/services/school_class_service.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/models/student.dart';
+import 'package:ashadeep/models/school_class.dart';
+import 'package:ashadeep/core/services/student_service.dart';
+import 'package:ashadeep/core/services/school_class_service.dart';
 
 class AddStudentScreen extends StatefulWidget {
   const AddStudentScreen({super.key});
@@ -74,10 +74,12 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       int indexA = normalizedOrder.indexOf(normA);
       int indexB = normalizedOrder.indexOf(normB);
 
-      if (indexA == -1 && normA == 'UKG')
+      if (indexA == -1 && normA == 'UKG') {
         indexA = normalizedOrder.indexOf('KG');
-      if (indexB == -1 && normB == 'UKG')
+      }
+      if (indexB == -1 && normB == 'UKG') {
         indexB = normalizedOrder.indexOf('KG');
+      }
 
       if (indexA == -1) indexA = 999;
       if (indexB == -1) indexB = 999;
@@ -162,23 +164,12 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
         title: const Text(
           'Add New Student',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
-        backgroundColor: Colors.transparent,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.primary, Color(0xFF8E84FF)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
-        elevation: 0,
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -186,13 +177,9 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
           children: [
             Container(
               width: double.infinity,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.primary, Color(0xFF8E84FF)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: AppColors.primaryOf(context),
+                borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(30),
                   bottomRight: Radius.circular(30),
                 ),
@@ -224,10 +211,12 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildSectionCard(
+                      context: context,
                       title: 'Student Details',
                       icon: Icons.school,
                       children: [
                         _buildTextField(
+                          context,
                           'Full Name',
                           _nameController,
                           Icons.person,
@@ -237,6 +226,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                           children: [
                             Expanded(
                               child: _buildTextField(
+                                context,
                                 'Admn No',
                                 _admissionNumberController,
                                 Icons.numbers,
@@ -246,6 +236,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                             const SizedBox(width: 16),
                             Expanded(
                               child: _buildDropdown(
+                                context,
                                 'Class',
                                 _availableGrades,
                                 _selectedGrade,
@@ -260,6 +251,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                         ),
                         const SizedBox(height: 16),
                         _buildDropdown(
+                          context,
                           'Gender',
                           _genders,
                           _selectedGender,
@@ -269,22 +261,26 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                     ),
                     const SizedBox(height: 20),
                     _buildSectionCard(
+                      context: context,
                       title: 'Guardian Details',
                       icon: Icons.family_restroom,
                       children: [
                         _buildTextField(
+                          context,
                           'Father\'s Name',
                           _fatherNameController,
                           Icons.male,
                         ),
                         const SizedBox(height: 16),
                         _buildTextField(
+                          context,
                           'Mother\'s Name',
                           _motherNameController,
                           Icons.female,
                         ),
                         const SizedBox(height: 16),
                         _buildTextField(
+                          context,
                           'Mobile Number',
                           _mobileController,
                           Icons.phone,
@@ -297,7 +293,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                     ElevatedButton(
                       onPressed: _saveStudent,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: AppColors.primaryOf(context),
                         foregroundColor:
                             Colors.white, // Ensures Text Color is White
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -305,7 +301,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         elevation: 5,
-                        shadowColor: AppColors.primary.withOpacity(0.5),
+                        shadowColor: AppColors.primaryOf(context).withOpacity(0.5),
                       ),
                       child: const Text(
                         'SAVE STUDENT',
@@ -328,22 +324,15 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   }
 
   Widget _buildSectionCard({
+    required BuildContext context,
     required String title,
     required IconData icon,
     required List<Widget> children,
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.08),
-            spreadRadius: 2,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -351,13 +340,13 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 24),
+              Icon(icon, color: AppColors.primaryOf(context), size: 24),
               const SizedBox(width: 10),
               Text(
                 title,
-                style: AppTextStyles.heading2.copyWith(
+                style: AppTextStyles.heading2(context).copyWith(
                   fontSize: 18,
-                  color: AppColors.textPrimary,
+                  color: AppColors.textPrimaryOf(context),
                 ),
               ),
             ],
@@ -370,6 +359,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   }
 
   Widget _buildTextField(
+    BuildContext context,
     String label,
     TextEditingController controller,
     IconData icon, {
@@ -389,14 +379,14 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(color: Colors.grey[600]),
-        prefixIcon: Icon(icon, color: AppColors.primary.withOpacity(0.7)),
+        prefixIcon: Icon(icon, color: AppColors.primaryOf(context).withOpacity(0.7)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: Colors.grey[200]!),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderSide: BorderSide(color: AppColors.primaryOf(context), width: 2),
         ),
         filled: true,
         fillColor: Colors.grey[50],
@@ -410,6 +400,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   }
 
   Widget _buildDropdown(
+    BuildContext context,
     String label,
     List<String> items,
     String? value,
@@ -431,7 +422,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderSide: BorderSide(color: AppColors.primaryOf(context), width: 2),
         ),
         filled: true,
         fillColor: Colors.grey[50],
@@ -440,7 +431,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
           vertical: 16,
         ),
       ),
-      icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
+      icon: Icon(Icons.keyboard_arrow_down, color: AppColors.primaryOf(context)),
     );
   }
 }
