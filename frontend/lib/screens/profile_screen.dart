@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/services/auth_service.dart';
+import 'package:provider/provider.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/services/auth_service.dart';
+import 'package:ashadeep/core/theme/theme_manager.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -95,7 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         setState(() {
           _isEditing = false;
         });
-        await _fetchProfile(); // Refresh Data
+        await _fetchProfile();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Profile Updated Successfully!')),
@@ -122,22 +124,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
-        title: const Text('My Profile', style: TextStyle(color: Colors.white)),
-        backgroundColor: AppColors.primary,
-        elevation: 0,
+        title: Text('My Profile'),
         actions: [
           if (!_isLoading)
             IconButton(
-              icon: Icon(
-                _isEditing ? Icons.close : Icons.edit,
-                color: Colors.white,
-              ),
+              icon: Icon(_isEditing ? Icons.close : Icons.edit),
               onPressed: () {
                 setState(() {
                   if (_isEditing) {
-                    // Revert changes if cancelled
                     _nameController.text = _profileData['name'] ?? '';
                     _phoneController.text = _profileData['phone'] ?? '';
                     _addressController.text = _profileData['address'] ?? '';
@@ -156,23 +151,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 key: _formKey,
                 child: Column(
                   children: [
+                    // Dark Mode Toggle
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 24),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.borderOf(context)),
+                      ),
+                      child: Consumer<ThemeManager>(
+                        builder: (context, themeManager, _) {
+                          return SwitchListTile(
+                            value: themeManager.isDark,
+                            onChanged: (_) => themeManager.toggleTheme(),
+                            secondary: Icon(
+                              themeManager.isDark ? Icons.dark_mode : Icons.light_mode,
+                              color: AppColors.primaryOf(context),
+                            ),
+                            title: Text(
+                              'Dark Mode',
+                              style: TextStyle(
+                                color: AppColors.textPrimaryOf(context),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              'Switch between light and dark themes',
+                              style: TextStyle(color: AppColors.textTertiaryOf(context)),
+                            ),
+                            activeColor: AppColors.primaryOf(context),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+
                     // Avatar Header
                     CircleAvatar(
                       radius: 50,
-                      backgroundColor: AppColors.primary.withOpacity(0.1),
-                      child: const Icon(
+                      backgroundColor: AppColors.primaryOf(context).withOpacity(0.1),
+                      child: Icon(
                         Icons.person,
                         size: 60,
-                        color: AppColors.primary,
+                        color: AppColors.primaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       _profileData['role'] ?? 'User',
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.primary,
+                      style: TextStyle(
+                        color: AppColors.primaryOf(context),
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.2,
+                        fontSize: 16,
                       ),
                     ),
                     const SizedBox(height: 32),
@@ -181,15 +214,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 15,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
+                        border: Border.all(color: AppColors.borderOf(context)),
                       ),
                       child: Column(
                         children: [
@@ -214,7 +241,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               text: _profileData['email'],
                             ),
                             icon: Icons.email,
-                            enabled: false, // Email is locked for now
+                            enabled: false,
                           ),
                           const SizedBox(height: 16),
                           _buildTextField(
@@ -235,7 +262,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: ElevatedButton(
                           onPressed: _updateProfile,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: AppColors.primaryOf(context),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -267,29 +294,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
       maxLines: maxLines,
       keyboardType: keyboardType,
       style: TextStyle(
-        color: enabled ? Colors.black87 : Colors.grey.shade600,
+        color: enabled
+            ? AppColors.textPrimaryOf(context)
+            : AppColors.textTertiaryOf(context),
         fontWeight: enabled ? FontWeight.normal : FontWeight.w500,
       ),
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(
           icon,
-          color: enabled ? AppColors.primary : Colors.grey.shade400,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade200),
+          color: enabled
+              ? AppColors.primaryOf(context)
+              : AppColors.textTertiaryOf(context),
         ),
         filled: !enabled,
-        fillColor: Colors.grey.shade50,
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
