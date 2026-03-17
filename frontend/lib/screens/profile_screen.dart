@@ -165,7 +165,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             value: themeManager.isDark,
                             onChanged: (_) => themeManager.toggleTheme(),
                             secondary: Icon(
-                              themeManager.isDark ? Icons.dark_mode : Icons.light_mode,
+                              themeManager.isDark
+                                  ? Icons.dark_mode
+                                  : Icons.light_mode,
                               color: AppColors.primaryOf(context),
                             ),
                             title: Text(
@@ -177,9 +179,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             subtitle: Text(
                               'Switch between light and dark themes',
-                              style: TextStyle(color: AppColors.textTertiaryOf(context)),
+                              style: TextStyle(
+                                color: AppColors.textTertiaryOf(context),
+                              ),
                             ),
-                            activeColor: AppColors.primaryOf(context),
+                            activeThumbColor: AppColors.primaryOf(context),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -191,7 +195,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     // Avatar Header
                     CircleAvatar(
                       radius: 50,
-                      backgroundColor: AppColors.primaryOf(context).withOpacity(0.1),
+                      backgroundColor: AppColors.primaryOf(
+                        context,
+                      ).withOpacity(0.1),
                       child: Icon(
                         Icons.person,
                         size: 60,
