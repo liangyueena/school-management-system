@@ -1,5 +1,7 @@
 package com.school.backend.entity;
 
+import com.school.backend.util.EncryptedLocalDateConverter;
+import com.school.backend.util.EncryptedStringConverter;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
@@ -37,12 +39,15 @@ public class Student {
     @JoinColumn(name = "parent_id", referencedColumnName = "id")
     private Parent parent;
 
+    @Convert(converter = EncryptedStringConverter.class)
     @Column(name = "aadhaar_masked")
     private String aadhaarMasked;
 
+    @Convert(converter = EncryptedLocalDateConverter.class)
     private LocalDate dob;
     private String gender;
 
+    @Convert(converter = EncryptedStringConverter.class)
     @Column(columnDefinition = "TEXT")
     private String address;
 

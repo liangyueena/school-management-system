@@ -16,14 +16,14 @@ public class AdminMigrationController {
     private final DataMigrationService dataMigrationService;
 
     @GetMapping("/ping")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> ping(jakarta.servlet.http.HttpServletRequest request) {
         System.out.println("PING DEBUG - Authorization Header: " + request.getHeader("Authorization"));
         return ResponseEntity.ok("pong");
     }
 
     @PostMapping("/upload-excel")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> uploadExcelMigration(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
             return ResponseEntity.badRequest().body("Please upload a valid Excel file.");

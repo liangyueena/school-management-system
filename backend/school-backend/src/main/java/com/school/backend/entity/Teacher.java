@@ -1,5 +1,6 @@
 package com.school.backend.entity;
 
+import com.school.backend.util.EncryptedStringConverter;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
@@ -22,9 +23,11 @@ public class Teacher {
     @Column(nullable = false)
     private String name;
 
+    @Convert(converter = EncryptedStringConverter.class)
     @Column(nullable = false, unique = true)
     private String email;
 
+    @Convert(converter = EncryptedStringConverter.class)
     @Column(nullable = false)
     private String phone;
 

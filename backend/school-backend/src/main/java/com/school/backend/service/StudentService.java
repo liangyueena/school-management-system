@@ -5,6 +5,8 @@ import com.school.backend.entity.Student;
 import com.school.backend.repository.StudentRepository;
 import com.school.backend.repository.ParentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,8 +22,8 @@ public class StudentService {
     @Autowired
     private ParentRepository parentRepository;
 
-    public List<Student> getAllStudents() {
-        return studentRepository.findAll();
+    public Page<Student> getAllStudents(Pageable pageable) {
+        return studentRepository.findAll(pageable);
     }
 
     public Optional<Student> getStudentById(Long id) {

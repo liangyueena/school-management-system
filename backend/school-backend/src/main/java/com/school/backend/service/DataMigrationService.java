@@ -35,6 +35,7 @@ public class DataMigrationService {
         int studentCount = 0;
         int parentCount = 0;
         int updatedCount = 0;
+        int skippedCount = 0;
 
         try (Workbook workbook = new XSSFWorkbook(inputStream)) {
             // Iterate through every sheet in the Excel file
@@ -51,8 +52,9 @@ public class DataMigrationService {
                     Row row = sheet.getRow(i);
                     if (row != null) {
                         java.util.Map<String, Integer> tempMap = extractColumnMap(row);
-                        // If we found 'admNo' and 'name', we consider this the header row
-                        if (tempMap.containsKey("admNo") && tempMap.containsKey("name")) {
+                        // Require at least 2 recognized columns for a valid header row
+                        // to avoid matching random text like "Student Name: John"
+                        if (tempMap.containsKey("name") && tempMap.size() >= 2) {
                             headerRowIndex = i;
                             columnMap = tempMap;
                             break;
@@ -60,10 +62,27 @@ public class DataMigrationService {
                     }
                 }
 
+                // Fallback: if we only found 'name' column (size 1), still use it
                 if (headerRowIndex == -1) {
-                    log.warn("Could not find a valid header row containing Adm No and Name in sheet: " + sheetName);
+                    for (int i = 0; i < Math.min(20, sheet.getLastRowNum() + 1); i++) {
+                        Row row = sheet.getRow(i);
+                        if (row != null) {
+                            java.util.Map<String, Integer> tempMap = extractColumnMap(row);
+                            if (tempMap.containsKey("name")) {
+                                headerRowIndex = i;
+                                columnMap = tempMap;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (headerRowIndex == -1) {
+                    log.warn("Could not find a valid header row containing Name in sheet: " + sheetName);
                     continue; // Skip this sheet
                 }
+
+                log.info("Found header row at index {} in sheet '{}'. Column map: {}", headerRowIndex, sheetName, columnMap);
 
                 // Process data rows below the header
                 for (int i = headerRowIndex + 1; i <= sheet.getLastRowNum(); i++) {
@@ -71,17 +90,29 @@ public class DataMigrationService {
                     if (row == null)
                         continue;
 
+                    // Log raw values of first data row for debugging
+                    if (i == headerRowIndex + 1) {
+                        StringBuilder sb = new StringBuilder("First data row values: ");
+                        for (int c = 0; c < row.getLastCellNum(); c++) {
+                            Cell cell = row.getCell(c);
+                            sb.append("[").append(c).append("]='").append(getCellValueAsString(cell)).append("' ");
+                        }
+                        log.info(sb.toString());
+                    }
+
                     try {
                         String admNo = getSafeCellValueAsString(row, columnMap.get("admNo"));
                         String studentName = getSafeCellValueAsString(row, columnMap.get("name"));
 
-                        // Stop processing if both admNo and Name are empty (likely end of data)
+                        // Skip rows with both admNo and Name empty (could be gap between sections)
                         if (admNo.isEmpty() && studentName.isEmpty())
-                            break;
-
-                        // Skip rows with no AdmNo
-                        if (admNo.isEmpty())
                             continue;
+
+                        // Skip rows with no student name
+                        if (studentName.isEmpty()) {
+                            skippedCount++;
+                            continue;
+                        }
 
                         String classNameRaw = getSafeCellValueAsString(row, columnMap.get("class"));
                         String grade = getSafeCellValueAsString(row, columnMap.get("grade"));
@@ -89,6 +120,25 @@ public class DataMigrationService {
                         String rollNoRaw = getSafeCellValueAsString(row, columnMap.get("rollNo"));
                         String parentName = getSafeCellValueAsString(row, columnMap.get("parentName"));
                         String phoneRaw = getSafeCellValueAsString(row, columnMap.get("phone"));
+
+                        // Extract phone early (needed for admission number fallback)
+                        String primaryPhone = extractPrimaryPhone(phoneRaw);
+
+                        // If no admission number, generate one from first 7 digits of phone number
+                        if (admNo.isEmpty()) {
+                            if (!primaryPhone.isEmpty() && primaryPhone.length() >= 7) {
+                                admNo = "ADM" + primaryPhone.substring(0, 7);
+                                log.info("Generated admission number {} for student {} from phone", admNo, studentName);
+                            } else if (!primaryPhone.isEmpty()) {
+                                admNo = "ADM" + primaryPhone;
+                                log.info("Generated admission number {} for student {} from phone", admNo, studentName);
+                            } else {
+                                // Skip students with no admission number AND no phone
+                                log.warn("Skipping student {} - no admission number and no phone", studentName);
+                                skippedCount++;
+                                continue;
+                            }
+                        }
 
                         // 1. Process Class (fallback to SheetName if class col is missing)
                         SchoolClass schoolClass;
@@ -101,8 +151,14 @@ public class DataMigrationService {
                             schoolClass = resolveSchoolClass(sheetName);
                         }
 
+                        if (schoolClass == null) {
+                            log.warn("Skipping student {} - could not resolve class (classNameRaw={}, grade={}, sheetName={})",
+                                    studentName, classNameRaw, grade, sheetName);
+                            skippedCount++;
+                            continue;
+                        }
+
                         // 2. Process Parent (Extract First Phone)
-                        String primaryPhone = extractPrimaryPhone(phoneRaw);
                         Parent parent = null;
                         if (!primaryPhone.isEmpty()) {
                             parent = resolveParent(primaryPhone, parentName);
@@ -135,13 +191,17 @@ public class DataMigrationService {
                         studentRepository.save(student);
 
                     } catch (Exception e) {
-                        log.error("Error processing row " + i + " in sheet " + sheetName + ": " + e.getMessage());
+                        log.error("Error processing row " + i + " in sheet " + sheetName + ": " + e.getMessage(), e);
+                        skippedCount++;
                     }
                 }
             }
 
+            log.info("Import complete: {} inserted, {} updated, {} skipped, {} parents registered",
+                    studentCount, updatedCount, skippedCount, parentCount);
+
             return "Import Success! Inserted " + studentCount + " new students, Updated " + updatedCount
-                    + " existing students, and registered " + parentCount + " parents.";
+                    + " existing students, Skipped " + skippedCount + " rows, and registered " + parentCount + " parents.";
 
         } catch (Exception e) {
             log.error("Failed to parse Excel file", e);
@@ -163,7 +223,9 @@ public class DataMigrationService {
                 if (!map.containsKey("parentName")) {
                     map.put("parentName", colIdx);
                 }
-            } else if (header.contains("student name") || header.contains("name") || header.contains("student")) {
+            } else if (header.contains("student name") || header.equals("student")
+                    || header.equals("students") || header.contains("name")) {
+                // Only match exact "student"/"students" (not "Student Details" etc.)
                 map.put("name", colIdx);
             } else if (header.contains("class")) {
                 map.put("class", colIdx);

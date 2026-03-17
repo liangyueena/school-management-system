@@ -3,8 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
-import 'package:admin_app/core/models/user.dart';
-import 'package:admin_app/utils/constants.dart';
+import 'package:ashadeep/core/models/user.dart';
+import 'package:ashadeep/utils/constants.dart';
 
 class AuthService {
   final _storage = const FlutterSecureStorage();

@@ -1,5 +1,6 @@
 package com.school.backend.entity;
 
+import com.school.backend.util.EncryptedStringConverter;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
@@ -22,11 +23,14 @@ public class Parent {
     @Column(nullable = false)
     private String name;
 
+    // Phone is NOT encrypted - it's used as a lookup key for authentication
     @Column(nullable = false, unique = true)
     private String phone;
 
+    @Convert(converter = EncryptedStringConverter.class)
     private String email;
 
+    @Convert(converter = EncryptedStringConverter.class)
     @Column(columnDefinition = "TEXT")
     private String address;
 

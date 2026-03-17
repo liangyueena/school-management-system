@@ -3,11 +3,16 @@ package com.school.backend.controller;
 import com.school.backend.entity.Student;
 import com.school.backend.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,8 +27,17 @@ public class StudentController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('TEACHER')")
-    public List<Student> getAllStudents() {
-        return studentService.getAllStudents();
+    public Page<Student> getAllStudents(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir) {
+
+        Sort sort = sortDir.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return studentService.getAllStudents(pageable);
     }
 
     @GetMapping("/my-wards")
@@ -50,9 +64,9 @@ public class StudentController {
 
     @DeleteMapping("/cleanup-duplicates")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<java.util.Map<String, Object>> cleanupDuplicates() {
+    public ResponseEntity<Map<String, Object>> cleanupDuplicates() {
         int deleted = studentService.cleanupDuplicates();
-        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        Map<String, Object> result = new java.util.HashMap<>();
         result.put("deletedCount", deleted);
         result.put("message", "Removed " + deleted + " duplicate student records.");
         return ResponseEntity.ok(result);

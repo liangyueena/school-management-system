@@ -1,4 +1,4 @@
-import 'package:admin_app/models/school_class.dart';
+import 'package:ashadeep/models/school_class.dart';
 
 class ClassService {
   static final ClassService _instance = ClassService._internal();

@@ -17,7 +17,32 @@ class Teacher {
     this.phone = '',
     this.qualification = '',
     this.experience = '',
-    this.photoUrl = 'assets/teacher_placeholder.png', // Placeholder
+    this.photoUrl = 'assets/teacher_placeholder.png',
     this.isPresent = true,
   });
+
+  factory Teacher.fromJson(Map<String, dynamic> json) {
+    return Teacher(
+      id: json['id'].toString(),
+      name: json['name'] ?? '',
+      subject: json['subjectSpecialization'] ?? '',
+      email: json['email'] ?? '',
+      phone: json['phone'] ?? '',
+      qualification: json['qualification'] ?? '',
+      experience: '',
+      photoUrl: json['photoUrl'] ?? 'assets/teacher_placeholder.png',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'subjectSpecialization': subject,
+      'email': email,
+      'phone': phone,
+      'qualification': qualification,
+      'photoUrl': photoUrl,
+    };
+  }
 }

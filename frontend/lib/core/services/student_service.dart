@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:admin_app/models/student.dart';
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/services/auth_service.dart';
+import 'package:ashadeep/models/student.dart';
+import 'package:ashadeep/core/models/paginated_response.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/services/auth_service.dart';
 
 class StudentService {
   static final StudentService _instance = StudentService._internal();
@@ -13,9 +14,16 @@ class StudentService {
 
   StudentService._internal();
 
-  Future<List<Student>> getAllStudents() async {
+  Future<PaginatedResponse<Student>> getAllStudents({
+    int page = 0,
+    int size = 20,
+    String sortBy = 'id',
+    String sortDir = 'asc',
+  }) async {
     final token = await AuthService().getToken();
-    final url = Uri.parse('${ApiConstants.baseUrl}/students');
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}/students?page=$page&size=$size&sortBy=$sortBy&sortDir=$sortDir',
+    );
 
     try {
       final response = await http.get(
@@ -27,16 +35,49 @@ class StudentService {
       );
 
       if (response.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(response.body);
-        return data.map((json) => Student.fromJson(json)).toList();
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        return PaginatedResponse.fromJson(data, Student.fromJson);
       } else {
         print('Failed to fetch students: ${response.statusCode}');
-        return [];
+        return PaginatedResponse(
+          content: [],
+          totalPages: 0,
+          totalElements: 0,
+          number: 0,
+          size: size,
+          first: true,
+          last: true,
+        );
       }
     } catch (e) {
       print('Error fetching students: $e');
-      return [];
+      return PaginatedResponse(
+        content: [],
+        totalPages: 0,
+        totalElements: 0,
+        number: 0,
+        size: size,
+        first: true,
+        last: true,
+      );
     }
+  }
+
+  /// Fetches ALL students by paginating through all pages
+  Future<List<Student>> getAllStudentsFlat() async {
+    List<Student> allStudents = [];
+    int page = 0;
+    const int size = 100;
+    bool hasMore = true;
+
+    while (hasMore) {
+      final paginated = await getAllStudents(page: page, size: size);
+      allStudents.addAll(paginated.content);
+      hasMore = !paginated.last;
+      page++;
+    }
+
+    return allStudents;
   }
 
   Future<bool> addStudent(Student student) async {
@@ -50,7 +91,7 @@ class StudentService {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
-        body: jsonEncode(student.toJson()), // User model needs toJson
+        body: jsonEncode(student.toJson()),
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -65,9 +106,9 @@ class StudentService {
     }
   }
 
-  // Restored for Teacher Dashboard
+  /// Get students filtered by class name (client-side filtering)
   Future<List<Student>> getStudentsByClass(String className) async {
-    final allStudents = await getAllStudents();
+    final allStudents = await getAllStudentsFlat();
     return allStudents.where((s) => s.className == className).toList();
   }
 

@@ -65,46 +65,27 @@ public class DataSeeder implements CommandLineRunner {
             System.out.println("Teacher user created: T001 / teacher123");
         }
 
-        // Create Parent 1 (Demo)
-        User parentUser1 = userRepository.findByUsername("P001").orElse(null);
-        if (parentUser1 == null) {
-            parentUser1 = new User();
-            parentUser1.setUsername("P001");
-            parentUser1.setPassword(passwordEncoder.encode("parent123"));
-            parentUser1.setRole(Role.PARENT);
-            parentUser1 = userRepository.save(parentUser1);
-            System.out.println("Parent User P001 created.");
-        }
+        // Demo parent creation removed - use Excel import or admin dashboard to add parents
 
-        if (parentRepository.findByPhone("9999999999").isEmpty()) {
-            Parent parent = new Parent();
-            parent.setUser(parentUser1);
-            parent.setName("Demo Parent");
-            parent.setPhone("9999999999");
-            parent.setAddress("123 Street");
-            parentRepository.save(parent);
-            System.out.println("Parent Profile for P001 created (Phone: 9999999999)");
-        }
+        // Always ensure developer's test number is available for parent login testing
+        String developerPhone = "9910157611";
+        if (parentRepository.findByPhone(developerPhone).isEmpty()) {
+            User devParentUser = new User();
+            devParentUser.setUsername(developerPhone);
+            devParentUser.setPassword(passwordEncoder.encode("123456"));
+            devParentUser.setRole(Role.PARENT);
+            devParentUser = userRepository.save(devParentUser);
 
-        // Create Parent 2 (User's Number)
-        User parentUser2 = userRepository.findByUsername("P002").orElse(null);
-        if (parentUser2 == null) {
-            parentUser2 = new User();
-            parentUser2.setUsername("P002");
-            parentUser2.setPassword(passwordEncoder.encode("parent123"));
-            parentUser2.setRole(Role.PARENT);
-            parentUser2 = userRepository.save(parentUser2);
-            System.out.println("Parent User P002 created.");
-        }
-
-        if (parentRepository.findByPhone("9910157611").isEmpty()) {
-            Parent parent = new Parent();
-            parent.setUser(parentUser2);
-            parent.setName("Test Parent");
-            parent.setPhone("9910157611");
-            parent.setAddress("456 Avenue");
-            parentRepository.save(parent);
-            System.out.println("Parent Profile for P002 created (Phone: 9910157611)");
+            Parent devParent = new Parent();
+            devParent.setUser(devParentUser);
+            devParent.setName("Developer (Test)");
+            devParent.setPhone(developerPhone);
+            devParent.setEmail("developer@ashadeep.edu");
+            devParent.setAddress("Developer Testing Account");
+            parentRepository.save(devParent);
+            System.out.println("Developer test parent created: Phone " + developerPhone);
+        } else {
+            System.out.println("Developer test parent already exists: Phone " + developerPhone);
         }
     }
 }

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:admin_app/utils/constants.dart';
-import 'package:admin_app/core/services/auth_service.dart';
+import 'package:ashadeep/utils/constants.dart';
+import 'package:ashadeep/core/services/auth_service.dart';
 
 class FeeService {
   static final FeeService _instance = FeeService._internal();
